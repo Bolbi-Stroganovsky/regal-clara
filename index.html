@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#15121C">
+<title>Per a la Clara</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<link rel="preload" href="assets/fonts/bodoni-moda-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-c="ink">
+<div id="scene" aria-hidden="true"></div>
+<header class="bar">
+  <div class="bar-actions">
+    <button type="button" id="bClues">Pistes</button>
+    <button type="button" id="bSound" aria-pressed="true">So</button>
+    <button type="button" id="bSkip">Saltar</button>
+  </div>
+</header>
+<main id="main"></main>
+
+<dialog id="dSkip" aria-labelledby="dSkipT">
+  <form method="dialog" id="fSkip">
+    <h2 id="dSkipT">Saltar el repte</h2>
+    <p>Demana la contrasenya a l'Adrià.</p>
+    <label for="pwd">Contrasenya</label>
+    <input id="pwd" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
+    <p class="err" id="pwdErr" role="alert"></p>
+    <div class="row">
+      <button type="submit" class="btn">Saltar el repte</button>
+      <button type="button" class="btn ghost" data-close>Tornar al repte</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dClues" aria-labelledby="dCluesT">
+  <h2 id="dCluesT">Les teves pistes</h2>
+  <div id="cluesList"></div>
+  <button type="button" class="btn" data-close>Tancar</button>
+</dialog>
+
+<noscript><p style="padding:2rem">Aquest regal necessita JavaScript per obrir-se.</p></noscript>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
