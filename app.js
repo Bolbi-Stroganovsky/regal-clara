@@ -141,6 +141,20 @@ function riddle(el, api, lock, open) {
   };
 }
 
+// Adrià hands the challenges out one at a time: a gated step shows nothing of itself until she types the password he gives her.
+const GATE = { c: 'ink', title: 'Sota clau', intro: "La següent prova ha penjat el cartell a la porta. Només s'obre amb una contrasenya, i la té l'Adrià. Ell decideix quan te la dona." };
+function gate(el, s, open) {
+  el.innerHTML = `<form class="lock lock-gate"><p class="riddle">No molesteu</p><p class="msg" role="status"></p><label for="key">Contrasenya</label><input id="key" autocomplete="off" inputmode="numeric"><button class="btn">Obre</button></form>`;
+  const input = $('#key', el), msg = $('.msg', el);
+  $('.lock', el).onsubmit = async e => {
+    e.preventDefault();
+    const k = norm(input.value);
+    if (!k) { msg.textContent = 'Escriu la contrasenya.'; return; }
+    if (await sha('gate:' + s.id + ':' + k) === s.gate) { sfx.ok(); open(); return; }
+    sfx.bad(); msg.textContent = "Aquesta contrasenya no obre aquesta porta. Torna-la a escriure o demana-la a l'Adrià."; input.select();
+  };
+}
+
 /* ---------- dibuixos ---------- */
 const CASE = '<svg class="case" viewBox="0 0 120 110" aria-hidden="true"><path d="M44 30V16a6 6 0 0 1 6-6h20a6 6 0 0 1 6 6v14" fill="none" stroke="#15121C" stroke-width="7"/><rect x="8" y="28" width="104" height="74" rx="10" fill="#E0176E"/><rect x="28" y="28" width="12" height="74" fill="#FFCF33"/><rect x="80" y="28" width="12" height="74" fill="#FFCF33"/><circle cx="57" cy="54" r="10" fill="#FAF8FC"/><rect x="50" y="70" width="26" height="14" rx="2" fill="#0FA89B" transform="rotate(-8 63 77)"/><rect x="20" y="102" width="14" height="6" fill="#15121C"/><rect x="86" y="102" width="14" height="6" fill="#15121C"/></svg>';
 const svg = (b, box = '0 0 48 48') => `<svg viewBox="${box}" aria-hidden="true">${b}</svg>`;
@@ -245,7 +259,7 @@ const STEPS = [
     }
   },
   {
-    id: 'g3', side: 'A', c: 'ink', hash: 'aa417c8f362dc595c834096f07daa73cb143840118411885ea8167cfa94527a3',
+    id: 'g3', side: 'A', c: 'ink', hash: 'aa417c8f362dc595c834096f07daa73cb143840118411885ea8167cfa94527a3', gate: '1efdf4ae09e20749ad9063ba55c28fa945b8912eed0f88e6d0a4cbfa3b94478a',
     title: 'Passadís de Sephora',
     intro: 'Ets davant del prestatge i ho vols tot. Gira les capses de dues en dues i troba cada producte amb la seva parella.',
     lock: { look: 'price', num: true, intro: 'Abans de deixar-te tocar res, la dependenta et posa a prova amb els preus.', q: 'Un pintallavis i una paleta costen 44 € junts. La paleta val 40 € més que el pintallavis. Quant val el pintallavis?', a: ['2', 'dos', '2 00'], hints: ['No són 4 €. Si el pintallavis en valgués 4, la paleta en valdria 44 i junts farien 48.', 'El pintallavis val X i la paleta, X més 40. Junts fan 44: X és 2.'] },
@@ -268,7 +282,7 @@ const STEPS = [
     }
   },
   {
-    id: 'g4', side: 'A', c: 'yellow', hash: '59fe1c4c32f714bfd7607a3889ffcf1739983377e8fd8238117418738267d847',
+    id: 'g4', side: 'A', c: 'yellow', hash: '59fe1c4c32f714bfd7607a3889ffcf1739983377e8fd8238117418738267d847', gate: 'f4c36354e280bfae93fad928ea615c1682a6dd890665889da6434cb712bba33b',
     title: 'Sabory',
     intro: "Tot junt i barrejat. Munta el montadito amb les vuit coses que es mengen. Si hi poses res que no es menja, cau tot i tornes a començar.",
     clue: 'No es menja.',
@@ -293,7 +307,7 @@ const STEPS = [
     }
   },
   {
-    id: 'mon', side: 'A', c: 'ink', hash: '2896da8378c094f995dcd2d2f969d43df17ccc465a3a9a9a771e4653644e4f0a',
+    id: 'mon', side: 'A', c: 'ink', hash: '2896da8378c094f995dcd2d2f969d43df17ccc465a3a9a9a771e4653644e4f0a', gate: '243d586beb24306dc49adee025825b6236253a9f7fee3b2668089cfb2a74673c',
     title: 'Monster',
     intro: "Necessitaràs energia. Mou la mà amb el dit o el ratolí i atrapa deu llaunes. Les til·les fan venir son: amb tres, tornes a començar.",
     clue: 'No es beu.',
@@ -332,7 +346,7 @@ const STEPS = [
     }
   },
   {
-    id: 'g6', side: 'A', c: 'blue', hash: 'eeb22d5c11512f9a2b88e04fd43763834bcc278fe75384f5a7b63299fc8ea57d',
+    id: 'g6', side: 'A', c: 'blue', hash: 'eeb22d5c11512f9a2b88e04fd43763834bcc278fe75384f5a7b63299fc8ea57d', gate: '645b905806f4fc36dd9251d6ec6ff5f0402f52fca13fb5263dd701d4b863bc4a',
     title: 'Heat',
     intro: "Un cop net i sense soroll. La combinació són dos números: junts fan l'any en què De Niro i Pacino van seure a fer un cafè. Gira la roda fins al primer i deixa-la anar, després fins al segon, i estira la maneta.",
     lock: { look: 'steel', intro: "En Neil McCauley no treballa amb aficionats. Abans d'acostar-te a la caixa forta, completa la seva frase.", q: "Don't let yourself get attached to anything you are not willing to walk out on in ___ flat if you feel the heat around the corner.", a: ['30', '30s', 'thirty', 'trenta', 'treinta', 'mig minut', 'medio minuto', 'half a minute'], hints: ["És menys d'un minut.", 'Mig minut exacte.'] },
@@ -364,7 +378,7 @@ const STEPS = [
     }
   },
   {
-    id: 'g7', side: 'A', c: 'ink', hash: '230d88a38bad4c944a0420894e780c2af4394c3a9b1b0a064f95f52e5ede4f61',
+    id: 'g7', side: 'A', c: 'ink', hash: '230d88a38bad4c944a0420894e780c2af4394c3a9b1b0a064f95f52e5ede4f61', gate: '6e6b2e899659e613df0d5c02907497c6aef36b25e3774b7a3701147b2810ed8f',
     title: 'Goodfellas',
     intro: "Carretera secundària, de nit. Al maleter d'en Henry Hill hi ha un problema embolicat amb estovalles. Fes-lo desaparèixer, pas a pas.",
     lock: { look: 'note', intro: "En Jimmy t'ha deixat una nota al parabrisa. Si no saps què toca fer, no hi ha claus del cotxe.", q: "Com més me'n treus, més gran em faig.", a: ['forat', 'forats', 'clot', 'sot', 'fossa', 'fosa', 'tomba', 'tumba', 'pou', 'agujero', 'hoyo'], hints: ['Es fa amb una pala.', 'És el que cavaràs al costat de la carretera.'] },
@@ -408,7 +422,7 @@ const STEPS = [
     }
   },
   {
-    id: 'g8', side: 'A', c: 'ink', hash: '77557c3e2f71b07b5f2b330a4e14ce593ffe9e28f15b17f99fdfe01107f71fda',
+    id: 'g8', side: 'A', c: 'ink', hash: '77557c3e2f71b07b5f2b330a4e14ce593ffe9e28f15b17f99fdfe01107f71fda', gate: '564dcf496b81afa13a8d6caa8e6ffce74a9f7aeffb5ca5d0ae4fda33961a94e6',
     title: 'Father, stretch my hands', song: 'kanye',
     intro: "En Kanye et deixa el sampler. Ell toca un beat i tu el repeteixes pad per pad. Són tres rondes i cada una és més llarga.",
     lock: { look: 'lcd', intro: 'En Kanye no deixa el sampler a qualsevol. Primer vol saber si tens mans per tocar-lo.', q: "Tinc cinc dits i cap os. M'estires i hi cap la teva mà.", a: ['guant', 'guants', 'guante', 'guantes'], hints: ["Es porta a l'hivern.", 'Va a parells i abriga les mans.'] },
@@ -442,7 +456,7 @@ const STEPS = [
     }
   },
   {
-    id: 'gg', side: 'A', c: 'paper', hash: 'fb39899e7ed51e9f3613e6e7f247e05330968fce61f0d3ed3d9ae575b3a3badc',
+    id: 'gg', side: 'A', c: 'paper', hash: 'fb39899e7ed51e9f3613e6e7f247e05330968fce61f0d3ed3d9ae575b3a3badc', gate: 'c156e1f3d6fb6b481967a9b1d83ab8c360b2e6763bb3b9390a1d1734a47021df',
     title: 'Gossip Girl',
     intro: "Bon dia, Upper East Siders. Gossip Girl envia quatre blasts, un darrere l'altre. Cada cop que te n'arribi un, toca de qui parla.",
     lock: { look: 'phone', intro: 'El mòbil de Gossip Girl està bloquejat. La contrasenya és la resposta.', q: "Si em tens, em vols explicar. Si m'expliques, ja no em tens.", a: ['secret', 'secrets', 'secreto', 'secretos'], hints: ['A Gossip Girl no li dura mai gaire.', 'És allò que la Blair et fa prometre que no explicaràs a ningú.'] },
@@ -487,7 +501,7 @@ const STEPS = [
     }
   },
   {
-    id: 'bsk', side: 'A', c: 'orange', hash: '846e32cb5fa8dc7cc8cc116ce4fee248b3f7e038ee9aaa3d5ca714be16855518',
+    id: 'bsk', side: 'A', c: 'orange', hash: '846e32cb5fa8dc7cc8cc116ce4fee248b3f7e038ee9aaa3d5ca714be16855518', gate: '50a68c53273a4c9a32db8064df92f7b757298903fc16521b90876dcdf689a585',
     title: 'Triple',
     intro: "Últims segons. En Magic Johnson te la passa sense mirar, com sempre, i ara la pilota és teva. Estira-la enrere com un tirador, apunta amb els punts i deixa-la anar. Fes tres cistelles.",
     lock: { look: 'score', intro: 'El marcador no arrenca fins que no responguis.', q: 'Tinc xarxa i no pesco res. Tot el que hi entra, torna a caure.', a: ['cistella', 'cistell', 'canastra', 'canasta', 'cercol', 'anella', 'aro'], hints: ['La tens penjada a tres metres de terra.', 'És on has de ficar la pilota.'] },
@@ -537,7 +551,7 @@ const STEPS = [
     }
   },
   {
-    id: 'g11', side: 'A', c: 'violet', hash: '65bc543520e8533b81c6ef41819c570aa2aeba18a95d0f2bd5ba00e8146984e3',
+    id: 'g11', side: 'A', c: 'violet', hash: '65bc543520e8533b81c6ef41819c570aa2aeba18a95d0f2bd5ba00e8146984e3', gate: 'b01a8c9b5741f5c3dc1520fbcb0804f68698e295fe6ef1383af8151717902fef',
     title: 'Bazinga',
     scene: '<p class="chalk">E = mc²</p><p class="chalk">∂ψ / ∂t</p><p class="chalk">73</p><p class="chalk">F = G·m₁m₂ / r²</p><p class="chalk">toc toc toc</p>',
     intro: 'Pedra, paper, tisora, llangardaix, Spock. Guanya tres rondes a en Sheldon abans que ell te les guanyi a tu.',
@@ -567,7 +581,7 @@ const STEPS = [
     }
   },
   {
-    id: 'g5', side: 'A', c: 'violet', hash: '7a04769748fd6601d09e83e2acd439c4e7a0372e85d318b1efdfcd33fc1715e9',
+    id: 'g5', side: 'A', c: 'violet', hash: '7a04769748fd6601d09e83e2acd439c4e7a0372e85d318b1efdfcd33fc1715e9', gate: '6c3e2fc737ee1eac94296ccc79be1c8be8d49871dd3b6e390650a0a5155aa53f',
     title: 'Nosaltres',
     intro: "Tres preguntes que només tu pots respondre, i una d'última que has d'escriure tu: què és el regal. Compte: a les tres primeres, cada error et fa esperar.",
     mount(el, api) {
@@ -590,7 +604,7 @@ const STEPS = [
     }
   },
   {
-    id: 'g9', side: 'B', c: 'ink', hash: '6443b32e18da5d70a205a1da27d472e0283d8d4efe4212c681ef4d95f94cba79',
+    id: 'g9', side: 'B', c: 'ink', hash: '6443b32e18da5d70a205a1da27d472e0283d8d4efe4212c681ef4d95f94cba79', gate: 'aa0499b77bf66ae47660bb5bea9a0e87c57e74658b94c34de70639b1b4f0b5b1',
     title: 'Effy',
     intro: "L'Effy ha escrit al mirall amb pintallavis i no malgasta ni les vocals. Torna-les a la frase: toca un forat i tria la vocal. Si piques a la babalà, s'enfadarà.",
     lock: { look: 'mirror', intro: "L'Effy t'ha deixat una frase al mirall, escrita amb pintallavis. Sense resposta, ni et mira.", q: 'Soc tan fràgil que, si dius el meu nom, em trenques.', a: ['silenci', 'silencio'], hints: ["És el que més li agrada a l'Effy.", 'És el que hi ha quan ningú diu res.'] },
@@ -631,7 +645,7 @@ const STEPS = [
     }
   },
   {
-    id: 'g10', side: 'B', c: 'teal', hash: 'a5be5f88534bf562d24d7dd3fec86a5815aa53db9a96c322c53202bc385d44cc',
+    id: 'g10', side: 'B', c: 'teal', hash: 'a5be5f88534bf562d24d7dd3fec86a5815aa53db9a96c322c53202bc385d44cc', gate: 'c684d1c2d62b00c810a9ba7fe69a9f91305c89b4a7f715c23015802c878089aa',
     title: 'La ràdio',
     intro: "Entre tant de soroll hi ha dues emissores que són teves. Gira la roda de la ràdio a poc a poc fins que les trobis totes dues.",
     clue: ["Les teves bandes són d'allà.", 'Comença per L.'],
@@ -666,7 +680,7 @@ const STEPS = [
     }
   },
   {
-    id: 'g12', side: 'B', c: 'ink', hash: '9b40482e3a260bc278ef8493f5323fda9efc8df8544fdc4a3b3d17200ea239cf',
+    id: 'g12', side: 'B', c: 'ink', hash: '9b40482e3a260bc278ef8493f5323fda9efc8df8544fdc4a3b3d17200ea239cf', gate: '9985e496df7a8eff158ee113471c3f11722ea8f9f89ba7f215d2446cbbe544f6',
     title: 'Sortides',
     intro: 'Aeroport de Barcelona, estiu del 2027. Tens totes les pistes al panell. Escriu el destí i embarca.',
     mount(el, api) {
@@ -739,14 +753,17 @@ addEventListener('resize', fit);
 function render() {
   cleanup?.(); stopSongs(); fails = 0;
   const s = STEPS[st.i], tok = ++token;
-  // A riddle guards some games: until she solves it, the step shows the riddle, which gives its own hints.
-  const won = st.won === s.id, lock = s.lock && !won && st.open !== s.id ? s.lock : null, hints = lock ? null : s.hints;
-  document.body.dataset.c = lock?.c || s.c; document.body.dataset.s = s.id;
+  // A gate shuts a step until she types its password. Behind the gate, a riddle guards some games:
+  // until she solves it, the step shows the riddle, which gives its own hints.
+  const won = st.won === s.id, shut = !!s.gate && !won && st.key !== s.id;
+  const lock = shut ? GATE : s.lock && !won && st.open !== s.id ? s.lock : null, hints = lock ? null : s.hints;
+  // Shut, the step borrows the cover's backdrop, so nothing gives the challenge behind it away.
+  document.body.dataset.c = lock?.c || s.c; document.body.dataset.s = shut ? 'gate' : s.id;
   // A locked step may look different until its riddle is solved: the boutique is black and white.
   document.body.toggleAttribute('data-locked', !!lock);
-  scene.innerHTML = s.scene || '';
+  scene.innerHTML = shut ? '' : s.scene || '';
   bar.classList.toggle('off', !!s.bare);
-  bSkip.hidden = !s.hash;
+  bSkip.hidden = !s.hash || shut;
   main.innerHTML = `<h1>${lock?.title || s.title}</h1><p class="intro">${lock ? lock.intro : s.intro}</p><div class="game"></div><p class="hint" role="status"></p>`;
   // A challenge puts its text beside the game on a wide screen; the cover and the two reveals stay centred.
   main.classList.toggle('split', !!s.hash);
@@ -781,7 +798,7 @@ function render() {
       if (hints && (fails === 3 || fails === 6)) hint.textContent = hints[fails === 3 ? 0 : 1];
     })
   };
-  cleanup = (lock ? riddle(el, api, lock, live(() => { st.open = s.id; save(); render(); })) : s.mount(el, api)) || null;
+  cleanup = (shut ? gate(el, s, live(() => { st.key = s.id; save(); render(); })) : lock ? riddle(el, api, lock, live(() => { st.open = s.id; save(); render(); })) : s.mount(el, api)) || null;
 }
 
 bSound.onclick = () => { muted = !muted; if (muted) stopSongs(); bSound.setAttribute('aria-pressed', String(!muted)); bSound.textContent = muted ? 'Sense so' : 'So'; };
