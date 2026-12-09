@@ -104,7 +104,7 @@ main.enter { animation: sleeve 500ms var(--ease-out); }
 
 /* ---------- escenes ---------- */
 #scene { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-body[data-s="g1"] #scene, body[data-s="gate"] #scene { background: radial-gradient(ellipse at 50% 110%, #4A1238 0, transparent 60%); }
+body[data-s="g1"] #scene { background: radial-gradient(ellipse at 50% 110%, #4A1238 0, transparent 60%); }
 .snow { position: absolute; inset: -240px 0 0; opacity: 0.55; background-image: radial-gradient(circle, #FAF8FC 0 2px, transparent 3px), radial-gradient(circle, #FAF8FC 0 1.5px, transparent 2.5px); background-size: 120px 120px, 80px 80px; background-position: 0 0, 40px 60px; animation: snow 12s linear infinite; }
 @keyframes snow { to { transform: translateY(240px); } }
 /* The boutique: the shopfront in black and white until the riddle is solved, then the shop inside, washed in orange. */
@@ -155,16 +155,6 @@ body[data-s="g12"] #scene { background: radial-gradient(circle, var(--yellow) 0 
 .hbox.show .lid { transform: translateY(-350%) rotate(-7deg); }
 .hbox.show .note { transform: translateY(-108%) rotate(3deg); opacity: 1; }
 .hbox.miss { opacity: 0.55; }
-
-/* ---------- 3. el prestatge ---------- */
-.mem { width: min(100%, 26rem); padding: 1rem 1rem 0; background: linear-gradient(#2A2536, #1B1826); border: 3px solid #0B0910; }
-.shelf { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; padding: 0 0.3rem 0.5rem; margin-bottom: 1rem; border-bottom: 8px solid #EDEAF2; box-shadow: 0 10px 12px -8px rgb(0 0 0 / 0.8); }
-.card { aspect-ratio: 3 / 4; padding: 12%; border: 2px solid #0B0910; background: repeating-linear-gradient(90deg, #0B0910 0 9px, var(--paper) 9px 18px); transition: transform 140ms var(--ease-out), opacity 200ms ease; }
-.card svg { width: 100%; height: 100%; opacity: 0; transform: scale(0.9); transition: opacity 180ms ease, transform 180ms var(--ease-out); }
-.card.up { background: var(--paper); }
-.card.up svg { opacity: 1; transform: none; }
-.card.done { opacity: 0.55; }
-.card:active { transform: scale(0.97); }
 
 /* ---------- 4. el montadito ---------- */
 /* The skewer stands beside the tray so both fit in one screen. Its parts are in em: one font-size scales it whole. */
@@ -387,9 +377,6 @@ input { width: min(100%, 20rem); min-height: 48px; padding: 0.5rem 0.75rem; bord
 /* Effy: her mirror. The glass starts darker than .mirror so the lipstick reaches 4.5:1. */
 .lock-mirror { --bg: #151925; --fg: var(--paper); padding: 3.25rem 1.5rem 2rem; border: 10px solid #C9A227; border-radius: 12rem 12rem 0.6rem 0.6rem / 6rem 6rem 0.6rem 0.6rem; background: linear-gradient(160deg, #2C3345, #151925 60%); box-shadow: 0 26px 36px -22px #000; }
 .lock-mirror .riddle { color: #FF6FAE; }
-/* The gate between two challenges: a hotel door hanger, with the hole that goes over the handle. */
-.lock-gate { --bg: var(--paper); --fg: var(--ink); width: min(100%, 18rem); padding: 6rem 1.25rem 1.75rem; border-radius: 0.5rem; box-shadow: inset 0 0 0 2px #C9A227, 0 26px 36px -20px rgb(0 0 0 / 0.7); }
-.lock-gate::before { content: ""; position: absolute; left: 50%; top: 1.25rem; width: 3.5rem; aspect-ratio: 1; margin-left: -1.75rem; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px #C9A227; }
 
 /* ---------- final ---------- */
 .pass { display: grid; grid-template-columns: 1fr auto; width: min(100%, 36rem); text-align: left; background: var(--ink); color: var(--paper); box-shadow: 0 18px 40px -18px rgb(21 18 28 / 0.55); animation: pop 400ms var(--ease-out); }

@@ -3,15 +3,26 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- so sintetitzat ---------- */
 let ac, muted = false, noiseBuf;
-function audio() { ac ??= new AudioContext(); if (ac.state === 'suspended') ac.resume(); return ac; }
-function tone(f, d = 0.12, type = 'sine', t0 = 0, g = 0.15) {
+// Safari also leaves it 'interrupted' after a call or a locked screen, not only 'suspended'.
+function audio() { ac ??= new AudioContext(); if (ac.state !== 'running') ac.resume().catch(() => {}); return ac; }
+// A phone lets sound start only inside a tap, and stops it when the screen locks. Every tap wakes it; old iPhones need a sound to start: a silent one.
+for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, () => {
+  const c = audio();
+  if (c.state !== 'running') { const b = c.createBufferSource(); b.buffer = c.createBuffer(1, 1, c.sampleRate); b.connect(c.destination); b.start(); }
+}, { capture: true, passive: true });
+// Before her first tap the phone keeps sound asleep: what a game plays then would pile up and burst out at the tap, so it is not played.
+const callat = () => muted || navigator.userActivation?.hasBeenActive === false;
+// f2 slides the pitch from f to f2 over the note.
+function tone(f, d = 0.12, type = 'sine', t0 = 0, g = 0.15, f2) {
   if (muted) return;
   const c = audio(), o = c.createOscillator(), a = c.createGain(), t = c.currentTime + t0;
-  o.type = type; o.frequency.value = f;
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
   a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(0.001, t + d);
   o.connect(a).connect(c.destination); o.start(t); o.stop(t + d);
 }
@@ -44,21 +55,45 @@ const sfx = {
 
 /* ---------- cançons de veritat ---------- */
 // 30-second previews streamed from Apple; nothing is stored in the repo. If the lookup fails the synth sounds stand in.
+// Apple allows about 20 searches a minute and Andorra alone has 17 songs, so the songs whose Apple id is known (by the key their
+// game gives them) all come in ONE request, the same on every load. A song with no id here, or that Apple no longer lists under
+// its id, is searched by name.
 const songs = {};
-for (const [key, artist, track] of [['duran', 'Duran Duran', 'Rio'], ['smiths', 'The Smiths', 'This Charming Man'], ['kanye', 'Kanye West', 'Father Stretch My Hands, Pt. 1']]) {
-  fetch('https://itunes.apple.com/search?' + new URLSearchParams({ term: artist + ' ' + track, media: 'music', entity: 'song', limit: 10 }))
+const SONG_ID = { stronger: 1442846328, heartless: 1441410309, gold: 1440763833, runaway: 1443160699, flashing: 1442846712, smiths: 799995891, light: 800157892, ask: 6787102153, panic: 802231070, bigmouth: 800132386, duran: 693584839, hungry: 693610779, girls: 697655300, ordinary: 696247422, prayer: 693610832, kanye: 1442966474, kanye2: 1442966478 };
+let previes = null;
+function loadSong(key, artist, track) {
+  if (key in songs) return;
+  songs[key] = null;
+  const posa = url => { if (songs[key]) return; const a = new Audio(url); a.preload = 'auto'; a.loop = true; songs[key] = a; };
+  const cerca = () => fetch('https://itunes.apple.com/search?' + new URLSearchParams({ term: artist + ' ' + track, media: 'music', entity: 'song', limit: 25 }))
     .then(r => r.json())
     .then(d => {
-      const hit = d.results.find(x => x.artistName === artist && x.trackName === track && x.previewUrl);
-      if (hit) { const a = new Audio(hit.previewUrl); a.preload = 'auto'; a.loop = true; songs[key] = a; }
+      // Apple writes titles its own way ("Girls On Film", "Gold Digger (feat. …)", "Ask (2011 Remaster)", "Kanye West & Pusha T"):
+      // the exact title wins; failing that, the studio take whose title only adds such a tail.
+      const t = track.toLowerCase(), seus = d.results.filter(x => x.previewUrl && x.artistName.toLowerCase().startsWith(artist.toLowerCase()));
+      const hit = seus.find(x => x.trackName.toLowerCase() === t) || seus.find(x => {
+        const n = x.trackName.toLowerCase(), cua = n.slice(t.length);
+        return n.startsWith(t) && /^\s*[([]/.test(cua) && !/live|remix|demo|session|version|edit|take/.test(cua);
+      });
+      if (hit) posa(hit.previewUrl);
     })
     .catch(() => { /* offline or blocked: synth fallback */ });
+  if (!SONG_ID[key]) return cerca();
+  previes ||= fetch('https://itunes.apple.com/lookup?id=' + Object.values(SONG_ID).join(',')).then(r => r.json()).then(d => d.results || []);
+  // A request that failed is forgotten, so a game that asks again later (Andorra does) gets a new try instead of the old failure.
+  previes.then(rs => { const x = rs.find(x => x.trackId === SONG_ID[key]); x?.previewUrl ? posa(x.previewUrl) : cerca(); }, () => { previes = null; });
 }
+loadSong('duran', 'Duran Duran', 'Rio');
+loadSong('smiths', 'The Smiths', 'This Charming Man');
+loadSong('kanye', 'Kanye West', 'Father Stretch My Hands, Pt. 1');
 // iOS only lets a sound start later if that same element first played inside a tap.
 addEventListener('pointerdown', () => {
   for (const a of Object.values(songs)) {
-    if (a.unlocked) continue;
-    a.unlocked = true; a.muted = true;
+    if (!a || a.unlocked) continue;
+    a.unlocked = true;
+    // One that already sounds needs no unlocking, and muting it would cut the song for a moment.
+    if (!a.paused) continue;
+    a.muted = true;
     a.play().then(() => { if (a.muted) { a.pause(); a.muted = false; } }).catch(() => { a.unlocked = false; a.muted = false; });
   }
 }, true);
@@ -68,7 +103,87 @@ function playSong(key, vol = 1) {
   a.muted = false; a.volume = vol; a.play().catch(() => {});
   return true;
 }
-function stopSongs() { for (const a of Object.values(songs)) a.pause(); }
+function stopSongs() { for (const a of Object.values(songs)) a?.pause(); }
+
+/* ---------- so gravat ---------- */
+// name: [takes, volume]. A game adds its own with Object.assign(SONS, {...}); a sound with several takes is name-1.mp3, name-2.mp3...
+const SONS = {};
+const bytes = {}, takes = {};
+// A download that fails is forgotten, so the next time that sound plays it is fetched again instead of staying silent all session.
+const file = f => bytes[f] ??= fetch(`assets/sons/${f}.mp3`).then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status)).catch(e => { delete bytes[f]; throw e; });
+// Plays one take at random. g is the volume (1 is normal) and rate bends the pitch, so the same take does not sound twice the same.
+function snd(name, g = 1, rate = 1) {
+  if (callat() || !SONS[name]) return;
+  const [n, level] = SONS[name], f = n > 1 ? `${name}-${1 + Math.floor(Math.random() * n)}` : name, c = audio();
+  // Decoding empties the bytes it is given: it gets a copy, so a retry still has something to decode.
+  (takes[f] ??= file(f).then(b => c.decodeAudioData(b.slice(0))).catch(e => { delete takes[f]; throw e; })).then(buf => {
+    const src = c.createBufferSource(), a = c.createGain();
+    src.buffer = buf; src.playbackRate.value = rate; a.gain.value = g * level;
+    src.connect(a).connect(c.destination); src.start();
+  }).catch(() => { /* a sound that did not load is a silence, not an error */ });
+}
+// Fetched once the page is up, so the first sound does not arrive late.
+addEventListener('load', () => { for (const [k, [n]] of Object.entries(SONS)) for (let i = 1; i <= n; i++) file(n > 1 ? `${k}-${i}` : k).catch(() => {}); });
+
+/* ---------- cares ---------- */
+// The badges Adrià makes of each person. Until a badge exists, a silhouette stands in.
+const FACE_ANON = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#A6EBFF" stroke="#1C2147" stroke-width="2"/><circle cx="32" cy="26" r="11" fill="#1C2147"/><path d="M12 56q4-17 20-17t20 17" fill="#1C2147"/></svg>');
+const face = who => `<img class="face" src="assets/img/cares/${who}.webp" alt="" draggable="false" onerror="this.onerror=null;this.src=FACE_ANON">`;
+
+// An anime close-up ("primer pla"): the speaker's face crosses the game in a tilted band with speed lines and one short line, for about a second.
+// who: a badge name for face() ('clara', 'clara-rara', 'paula'...) or ready markup (an <svg> face the game draws). Decorative: it never takes a click,
+// so the game still says the line in its talk box.
+const PP_COLOR = { clara: 'var(--pink)', adria: 'var(--sky-b)', paula: '#9C7CF0', polete: '#4FAE5C', bruce: '#3D4F86' };
+function primerPla(who, text = '', ms = 1300) {
+  const game = $('main .game');
+  if (!game) return;
+  game.querySelector('.pp')?.remove();
+  const svg = who.trim().startsWith('<');
+  const color = PP_COLOR[svg ? '' : who.split('-')[0]] || 'var(--yellow)';
+  game.insertAdjacentHTML('beforeend', `<div class="pp" aria-hidden="true" style="--pp-c:${color};--pp-ms:${ms}ms"><div class="pp-banda"><span class="pp-cara">${svg ? who : face(who)}</span>${text ? `<p class="pp-text">${text}</p>` : ''}</div></div>`);
+  const pp = game.lastElementChild;
+  hiss(0.28, 0.05, 1800); tone(260, 0.22, 'sawtooth', 0, 0.025, 760);
+  setTimeout(() => pp.remove(), ms);
+}
+
+// Story lines wait for her, so she always has time to read them. seguent(vn) puts a "Següent" button on a talk box and resolves when
+// she presses it: the button, the box itself, Enter or Space. A press does not count while a close-up covers the box, or in the first
+// moment after the button appears, so a line cannot be skipped unseen. Calling it again on the same box, or removing its .vn-seg,
+// drops the wait that was pending (that promise never resolves), and so does leaving the game.
+function seguent(vn) {
+  return new Promise(res => {
+    vn.querySelector('.vn-seg')?.remove();
+    vn.insertAdjacentHTML('beforeend', `<button type="button" class="vn-seg">${T.ui.seguent}</button>`);
+    const b = vn.lastElementChild, t0 = performance.now();
+    const fora = () => { removeEventListener('keydown', prem, true); vn.removeEventListener('click', prem); };
+    function prem(e) {
+      if (!b.isConnected) return fora();
+      if (e.type === 'keydown') {
+        // Enter and Space belong to whatever else has the focus (the bar's buttons, a dialog, a field).
+        if ((e.key !== 'Enter' && e.key !== ' ') || (e.target !== b && e.target.closest?.('button, a, input, textarea, select, dialog'))) return;
+        e.preventDefault(); e.stopPropagation();
+        // A key held down is one press: its auto-repeat must not run through the lines.
+        if (e.repeat) return;
+      }
+      if (performance.now() - t0 < 350 || $('main .game .pp')) return;
+      if (e.type === 'keydown') {
+        // Nor press, while it is still down, the button that takes the focus next (a phase card, the end button).
+        const menja = v => {
+          if (v.key !== e.key) return;
+          if (v.type === 'keydown') return v.repeat && v.preventDefault();
+          removeEventListener('keydown', menja, true); removeEventListener('keyup', menja, true);
+        };
+        addEventListener('keydown', menja, true); addEventListener('keyup', menja, true);
+      }
+      fora(); b.remove(); tone(660, 0.05, 'sine', 0, 0.05); res();
+    }
+    addEventListener('keydown', prem, true); vn.addEventListener('click', prem);
+    b.focus({ preventScroll: true });
+  });
+}
+
+// Each anecdote's game registers here from its own file in jocs/.
+const JOCS = {};
 
 /* ---------- peces compartides ---------- */
 // Drag in circles to turn; onTurn gets the degrees moved. Arrow keys turn it too.
@@ -124,69 +239,32 @@ function quiz(el, api, qs) {
   return () => clearInterval(timer);
 }
 
+// A wrong try marks the form with .no again each time, so its shake replays.
+const shake = f => { f.classList.remove('no'); void f.offsetWidth; f.classList.add('no'); };
+// With a mouse the field is ready to type in; on a phone the keyboard would cover the riddle.
+const ready = i => { if (matchMedia('(pointer: fine)').matches) i.focus({ preventScroll: true }); };
+
 // A riddle that guards a game. She types the answer; answerKey() forgives accents, articles and units.
 function riddle(el, api, lock, open) {
   // The message sits above the field, where the phone keyboard cannot cover it, and carries the hints.
   el.innerHTML = `<form class="lock lock-${lock.look}"><p class="riddle">${lock.q}</p><p class="msg" role="status"></p><label for="ans">La teva resposta</label><input id="ans" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"${lock.num ? ' inputmode="numeric"' : ''}><button class="btn">Respon</button></form>`;
   const input = $('#ans', el), msg = $('.msg', el);
+  ready(input);
   $('.lock', el).onsubmit = e => {
     e.preventDefault();
     const k = answerKey(input.value);
     if (!k) { msg.textContent = 'Escriu una resposta.'; return; }
     // The answer may come with other words: "27 tocs" and "un forat a terra" are right.
     if (lock.a.some(a => ` ${k} `.includes(` ${a} `))) { sfx.ok(); open(); return; }
-    api.fail();
+    api.fail(); shake(e.target);
     msg.textContent = 'No és això. ' + nudge(api.fails(), lock.hints, 'Torna-hi.');
     input.select();
-  };
-}
-
-// Adrià hands the challenges out one at a time: a gated step shows nothing of itself until she types the password he gives her.
-const GATE = { c: 'ink', title: 'Sota clau', intro: "La següent prova ha penjat el cartell a la porta. Només s'obre amb una contrasenya, i la té l'Adrià. Ell decideix quan te la dona." };
-function gate(el, s, open) {
-  el.innerHTML = `<form class="lock lock-gate"><p class="riddle">No molesteu</p><p class="msg" role="status"></p><label for="key">Contrasenya</label><input id="key" autocomplete="off" inputmode="numeric"><button class="btn">Obre</button></form>`;
-  const input = $('#key', el), msg = $('.msg', el);
-  $('.lock', el).onsubmit = async e => {
-    e.preventDefault();
-    const k = norm(input.value);
-    if (!k) { msg.textContent = 'Escriu la contrasenya.'; return; }
-    if (await sha('gate:' + s.id + ':' + k) === s.gate) { sfx.ok(); open(); return; }
-    sfx.bad(); msg.textContent = "Aquesta contrasenya no obre aquesta porta. Torna-la a escriure o demana-la a l'Adrià."; input.select();
   };
 }
 
 /* ---------- dibuixos ---------- */
 const CASE = '<svg class="case" viewBox="0 0 120 110" aria-hidden="true"><path d="M44 30V16a6 6 0 0 1 6-6h20a6 6 0 0 1 6 6v14" fill="none" stroke="#15121C" stroke-width="7"/><rect x="8" y="28" width="104" height="74" rx="10" fill="#E0176E"/><rect x="28" y="28" width="12" height="74" fill="#FFCF33"/><rect x="80" y="28" width="12" height="74" fill="#FFCF33"/><circle cx="57" cy="54" r="10" fill="#FAF8FC"/><rect x="50" y="70" width="26" height="14" rx="2" fill="#0FA89B" transform="rotate(-8 63 77)"/><rect x="20" y="102" width="14" height="6" fill="#15121C"/><rect x="86" y="102" width="14" height="6" fill="#15121C"/></svg>';
 const svg = (b, box = '0 0 48 48') => `<svg viewBox="${box}" aria-hidden="true">${b}</svg>`;
-const MAKEUP = [
-  ['Pintallavis', svg('<rect x="16" y="26" width="16" height="18" fill="#15121C"/><rect x="18" y="20" width="12" height="6" fill="#FFCF33"/><path d="M20 20V10l8-4v14z" fill="#E0176E"/>')],
-  ['Rímel', svg('<rect x="20" y="24" width="8" height="20" fill="#15121C"/><rect x="23" y="14" width="2" height="10" fill="#15121C"/><rect x="21" y="3" width="6" height="13" rx="3" fill="#5A3BD1"/>')],
-  ['Paleta', svg('<rect x="5" y="12" width="38" height="24" fill="#15121C"/><circle cx="14" cy="24" r="5" fill="#E0176E"/><circle cx="24" cy="24" r="5" fill="#FFCF33"/><circle cx="34" cy="24" r="5" fill="#0FA89B"/>')],
-  ['Brotxa', svg('<rect x="22" y="24" width="4" height="20" fill="#15121C"/><rect x="20" y="18" width="8" height="6" fill="#FFCF33"/><path d="M18 18Q24 -2 30 18z" fill="#E0176E"/>')],
-  ['Esmalt', svg('<rect x="14" y="22" width="20" height="22" rx="4" fill="#E0176E"/><rect x="19" y="4" width="10" height="18" fill="#15121C"/>')],
-  ['Perfum', svg('<rect x="12" y="18" width="24" height="26" rx="3" fill="#0FA89B"/><rect x="20" y="12" width="8" height="6" fill="#15121C"/><rect x="18" y="6" width="12" height="6" fill="#FFCF33"/>')]
-];
-
-// [name, drawing, joke when it is not food]
-const food = b => svg(b, '0 0 64 40');
-const FOODS = [
-  ['Patates xips', food('<ellipse cx="22" cy="22" rx="18" ry="11" fill="#F6C445" stroke="#B9861A" stroke-width="2"/><ellipse cx="40" cy="18" rx="18" ry="11" fill="#FFD766" stroke="#B9861A" stroke-width="2"/>')],
-  ['Anxoves', food('<path d="M6 26Q32 2 58 22" fill="none" stroke="#8A4B2A" stroke-width="9" stroke-linecap="round"/><path d="M10 24Q32 6 54 21" fill="none" stroke="#C98A5A" stroke-width="2"/>')],
-  ['Olives', food('<circle cx="20" cy="20" r="13" fill="#7A8F2A"/><circle cx="20" cy="20" r="5" fill="#D8342A"/><circle cx="44" cy="22" r="13" fill="#8DA233"/><circle cx="44" cy="22" r="5" fill="#D8342A"/>')],
-  ['Escopinyes', food('<path d="M32 36L6 16a26 20 0 0 1 52 0z" fill="#F1DFC0" stroke="#A9865A" stroke-width="2"/><path d="M32 36L14 10M32 36L24 6M32 36V4M32 36L40 6M32 36L50 10" stroke="#A9865A" stroke-width="1.5"/>')],
-  ['Fuet', food('<circle cx="18" cy="20" r="12" fill="#8C1C2B"/><circle cx="14" cy="17" r="2" fill="#F3D9D0"/><circle cx="21" cy="24" r="2" fill="#F3D9D0"/><circle cx="46" cy="20" r="12" fill="#8C1C2B"/><circle cx="43" cy="16" r="2" fill="#F3D9D0"/><circle cx="49" cy="24" r="2" fill="#F3D9D0"/>')],
-  ['Formatge', food('<path d="M6 32H58V14z" fill="#FFD76A" stroke="#B9861A" stroke-width="2"/><circle cx="44" cy="26" r="3" fill="#E0A92E"/><circle cx="30" cy="29" r="2" fill="#E0A92E"/>')],
-  ['Musclos', food('<ellipse cx="32" cy="20" rx="26" ry="14" fill="#1B1B24"/><ellipse cx="32" cy="21" rx="16" ry="8" fill="#F28A2E"/>')],
-  ['Salsa de vermut', food('<path d="M6 14L16 28L26 12L36 28L46 12L58 26" fill="none" stroke="#C81E1E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>')],
-  ['Oli de motor', food('<rect x="14" y="10" width="34" height="28" rx="4" fill="#2A2D34"/><rect x="20" y="18" width="22" height="12" fill="#F6C445"/><path d="M40 10V3h10l4 6" fill="none" stroke="#2A2D34" stroke-width="5"/>'), 'Oli de motor? Sabory sí, taller no.'],
-  ['Una pila', food('<rect x="8" y="12" width="44" height="18" rx="3" fill="#1B1B24"/><rect x="8" y="12" width="14" height="18" rx="3" fill="#C8782C"/><rect x="52" y="17" width="5" height="8" fill="#9A9AA6"/>'), "Dona energia, però no d'aquesta."],
-  ['Un pintallavis', food('<rect x="6" y="13" width="26" height="16" fill="#15121C"/><rect x="32" y="15" width="8" height="12" fill="#FFCF33"/><path d="M40 15h12l6 6-6 6H40z" fill="#E0176E"/>'), 'Això va per fora dels llavis, Clara.'],
-  ['Sorra de platja', food('<path d="M4 34Q32 0 60 34z" fill="#E3C88F"/><circle cx="26" cy="24" r="1.5" fill="#B5955A"/><circle cx="38" cy="28" r="1.5" fill="#B5955A"/><circle cx="32" cy="18" r="1.5" fill="#B5955A"/>'), 'Cruixent, sí. Comestible, no.'],
-  ['Un cargol', food('<rect x="6" y="10" width="12" height="20" rx="2" fill="#7C7F8A"/><rect x="18" y="16" width="40" height="8" fill="#9A9DA8"/><path d="M24 16l4 8M32 16l4 8M40 16l4 8M48 16l4 8" stroke="#5B5E68" stroke-width="2"/>'), 'Massa ferro, fins i tot per a tu.']
-];
-
-const CAR = svg('<path d="M52 40L64 12H136L148 40z" fill="#3A0A14"/><path d="M62 38L70 17H130L138 38z" fill="#1C2B45"/><rect x="16" y="38" width="168" height="56" rx="10" fill="#8C1226"/><rect x="22" y="52" width="34" height="14" rx="3" fill="#FF3B30"/><rect x="144" y="52" width="34" height="14" rx="3" fill="#FF3B30"/><rect x="10" y="86" width="180" height="12" rx="4" fill="#C9C9D1"/><rect x="82" y="72" width="36" height="12" fill="#FAF8FC"/><rect x="28" y="98" width="28" height="18" rx="4" fill="#0B0910"/><rect x="144" y="98" width="28" height="18" rx="4" fill="#0B0910"/>', '0 0 200 120');
-
 // One hand built from parts: which fingers are out, and how far they lean.
 function hand(g) {
   const out = { Pedra: [0, 0, 0, 0], Tisora: [1, 1, 0, 0] }[g] || [1, 1, 1, 1];
@@ -201,233 +279,15 @@ function hand(g) {
   return `<svg class="hand" viewBox="0 0 100 150" aria-hidden="true"><g fill="#F2C9A5" stroke="#15121C" stroke-width="3" stroke-linejoin="round">${fingers}${fist ? '' : thumbOut}<rect x="22" y="62" width="54" height="60" rx="16"/>${fist ? '<rect x="12" y="82" width="42" height="15" rx="7.5" transform="rotate(-8 33 90)"/>' : ''}<rect class="cuff" x="24" y="116" width="50" height="34"/></g></svg>`;
 }
 
-/* ---------- els passos ---------- */
-const STEPS = [
+/* ---------- els reptes d'abans ---------- */
+const VELLS = [
   {
-    id: 'g1', side: 'A', c: 'ink', bare: true,
-    title: 'Bon Nadal, Clara', scene: '<i class="snow"></i>',
-    intro: "L'Adrià t'ha fet un regal, però te l'hauràs de guanyar.",
-    hints: ["Mantén premut el llaç groc i arrossega'l cap avall.", 'Sense deixar-lo anar: prem el llaç i baixa el dit fins a sota de la capsa.'],
-    mount(el, api) {
-      el.innerHTML = `<div class="gift"><div class="bow"><i></i><i></i></div><div class="gift-lid"></div><div class="gift-box"></div><button type="button" class="pull">Estira</button></div>`;
-      const pull = $('.pull', el), gift = $('.gift', el);
-      let y0 = null, dy = 0;
-      const open = () => { y0 = null; pull.disabled = true; gift.classList.add('open'); sfx.ok(); setTimeout(api.win, 800); };
-      pull.onpointerdown = e => { y0 = e.clientY; dy = 0; pull.setPointerCapture(e.pointerId); pull.classList.add('drag'); };
-      pull.onpointermove = e => { if (y0 === null) return; dy = Math.max(0, e.clientY - y0); pull.style.transform = `translateY(${dy}px)`; if (dy > 110) open(); };
-      // A tap alone does not open it: the ribbon dips to show which way it wants to be pulled.
-      pull.onpointerup = pull.onpointercancel = () => { if (y0 === null) return; y0 = null; pull.classList.remove('drag'); pull.style.transform = ''; if (dy >= 8) return; api.fail(true); if (!calm) pull.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(1.75rem)' }, { transform: 'translateY(0)' }], { duration: 480, easing: 'cubic-bezier(0.77, 0, 0.175, 1)' }); };
-      pull.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } };
-    }
-  },
-  {
-    id: 'g2', side: 'A', c: 'orange', hash: 'f5c2f83fc3a065c69c91e9bd35113e4276e9935a25b47138dc5b5b4e07bc9aa5',
-    title: 'La capsa taronja',
-    intro: "Benvinguda al 24 del Faubourg Saint-Honoré. L'Adrià ha desat una nota en una de les tres capses. Segueix-la mentre el dependent les barreja. Has d'encertar tres rondes, i a cada una barreja més de pressa.",
-    lock: { look: 'tag', title: 'La boutique', c: 'ink', intro: "Al 24 del Faubourg Saint-Honoré no hi entra qualsevol. El porter et fa una pregunta abans d'obrir.", q: 'Soc un color i soc una fruita. A París, soc una capsa.', a: ['taronja', 'taronges', 'naranja', 'orange'], hints: ['És el color que li falta a aquesta foto.', 'És el color de les capses d’Hermès, i també es menja a grills.'] },
-    clue: 'No és un Birkin ni cap altre bolso.',
-    hints: ['No perdis de vista la capsa bona. Segueix-la amb el dit sobre la pantalla.', "T'ho poso fàcil: a partir d'ara el dependent barreja més a poc a poc."],
-    mount(el, api) {
-      el.innerHTML = `<p class="count" role="status"></p><div class="cups">${[1, 2, 3].map(i => `<button type="button" class="hbox" aria-label="Capsa ${i}"><span class="note">Per a la Clara</span><i class="lid"></i></button>`).join('')}<i class="counter"></i></div><p class="msg" role="status"></p>`;
-      const boxes = $$('.hbox', el), msg = $('.msg', el), count = $('.count', el), cups = $('.cups', el);
-      const ROUNDS = [[4, 620], [6, 470], [9, 340]];   // swaps, milliseconds per swap
-      let pos, prize, round = 0, busy = true, alive = true;
-      const place = () => boxes.forEach((b, i) => b.style.transform = `translateX(${pos[i] * 128.5}%)`);
-      async function deal() {
-        busy = true; prize = Math.floor(Math.random() * 3); pos = [0, 1, 2];
-        cups.style.setProperty('--swap', '400ms'); place();
-        boxes.forEach(b => b.classList.remove('show', 'miss'));
-        count.textContent = `Ronda ${round + 1} de 3`; msg.textContent = 'Mira quina capsa té la nota.';
-        await wait(600); boxes[prize].classList.add('show'); await wait(1400); boxes[prize].classList.remove('show'); await wait(450);
-        const [n, base] = ROUNDS[round], ms = base + (api.fails() >= 6 ? 240 : 0);
-        cups.style.setProperty('--swap', ms + 'ms');
-        for (let k = n; k > 0 && alive; k--) {
-          const a = Math.floor(Math.random() * 3), b = (a + 1 + Math.floor(Math.random() * 2)) % 3;
-          [pos[a], pos[b]] = [pos[b], pos[a]]; place(); sfx.clack(); await wait(ms + 50);
-        }
-        msg.textContent = 'On és la nota?'; busy = false;
-      }
-      boxes.forEach((b, i) => b.onclick = async () => {
-        if (busy) return;
-        busy = true; boxes[prize].classList.add('show');
-        if (i !== prize) { b.classList.add('miss'); msg.textContent = 'Aquesta és buida. Repetim la ronda.'; api.fail(); await wait(1500); if (alive) deal(); return; }
-        sfx.tap(); msg.textContent = 'Aquí la tens.'; await wait(1000);
-        if (++round === 3) api.win(); else if (alive) deal();
-      });
-      deal();
-      return () => { alive = false; };
-    }
-  },
-  {
-    id: 'g3', side: 'A', c: 'ink', hash: 'aa417c8f362dc595c834096f07daa73cb143840118411885ea8167cfa94527a3', gate: '1efdf4ae09e20749ad9063ba55c28fa945b8912eed0f88e6d0a4cbfa3b94478a',
-    title: 'Passadís de Sephora',
-    intro: 'Ets davant del prestatge i ho vols tot. Gira les capses de dues en dues i troba cada producte amb la seva parella.',
-    lock: { look: 'price', num: true, intro: 'Abans de deixar-te tocar res, la dependenta et posa a prova amb els preus.', q: 'Un pintallavis i una paleta costen 44 € junts. La paleta val 40 € més que el pintallavis. Quant val el pintallavis?', a: ['2', 'dos', '2 00'], hints: ['No són 4 €. Si el pintallavis en valgués 4, la paleta en valdria 44 i junts farien 48.', 'El pintallavis val X i la paleta, X més 40. Junts fan 44: X és 2.'] },
-    clue: 'No és maquillatge.',
-    hints: ['Les capses no es mouen de lloc. Recorda on has vist cada producte.', "Comença per una cantonada i ves girant en ordre, d'esquerra a dreta."],
-    mount(el, api) {
-      const deck = shuffle([0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5]);
-      const card = k => `<button type="button" class="card" data-k="${k}" aria-label="Capsa tapada">${MAKEUP[k][1]}</button>`;
-      el.innerHTML = `<div class="mem">${[0, 4, 8].map(i => `<div class="shelf">${deck.slice(i, i + 4).map(card).join('')}</div>`).join('')}</div>`;
-      let open = [], lock = false, found = 0, miss = 0;
-      $$('.card', el).forEach(c => c.onclick = () => {
-        if (lock || c.classList.contains('up')) return;
-        c.classList.add('up'); c.setAttribute('aria-label', MAKEUP[c.dataset.k][0]); sfx.tap(); open.push(c);
-        if (open.length < 2) return;
-        const [a, b] = open; open = [];
-        if (a.dataset.k === b.dataset.k) { a.classList.add('done'); b.classList.add('done'); if (++found === 6) setTimeout(api.win, 600); return; }
-        lock = true; if (++miss % 2 === 0) api.fail(true);
-        setTimeout(() => { [a, b].forEach(x => { x.classList.remove('up'); x.setAttribute('aria-label', 'Capsa tapada'); }); lock = false; }, 900);
-      });
-    }
-  },
-  {
-    id: 'g4', side: 'A', c: 'yellow', hash: '59fe1c4c32f714bfd7607a3889ffcf1739983377e8fd8238117418738267d847', gate: 'f4c36354e280bfae93fad928ea615c1682a6dd890665889da6434cb712bba33b',
-    title: 'Sabory',
-    intro: "Tot junt i barrejat. Munta el montadito amb les vuit coses que es mengen. Si hi poses res que no es menja, cau tot i tornes a començar.",
-    clue: 'No es menja.',
-    hints: ['Si no ho trobaries en un vermut, no va al montadito.', "Deixa fora l'oli de motor, la pila, el pintallavis, la sorra i el cargol."],
-    mount(el, api) {
-      el.innerHTML = `<p class="count" role="status">0 de 8</p><div class="sabory"><div class="plate"><ol class="stack" aria-label="El teu montadito"></ol><i class="bread"></i></div><div class="tray">${shuffle(FOODS.map((_, i) => i)).map(i => `<button type="button" class="food" data-i="${i}">${FOODS[i][1]}<span>${FOODS[i][0]}</span></button>`).join('')}</div></div><p class="msg" role="status"></p>`;
-      const stack = $('.stack', el), msg = $('.msg', el), count = $('.count', el), items = $$('.food', el);
-      let lock = false;
-      items.forEach(b => b.onclick = () => {
-        if (lock) return;
-        const [, pic, joke] = FOODS[b.dataset.i];
-        if (joke) {
-          lock = true; msg.textContent = joke + ' Ha caigut tot.'; api.fail(); stack.classList.add('fall');
-          setTimeout(() => { stack.innerHTML = ''; stack.classList.remove('fall'); items.forEach(x => x.disabled = false); count.textContent = '0 de 8'; lock = false; }, 700);
-          return;
-        }
-        b.disabled = true; sfx.tap(); msg.textContent = '';
-        stack.insertAdjacentHTML('beforeend', `<li>${pic}</li>`);
-        count.textContent = `${stack.children.length} de 8`;
-        if (stack.children.length === 8) { lock = true; msg.textContent = 'Tot junt i barrejat. Això és Sabory.'; setTimeout(api.win, 1200); }
-      });
-    }
-  },
-  {
-    id: 'mon', side: 'A', c: 'ink', hash: '2896da8378c094f995dcd2d2f969d43df17ccc465a3a9a9a771e4653644e4f0a', gate: '243d586beb24306dc49adee025825b6236253a9f7fee3b2668089cfb2a74673c',
-    title: 'Monster',
-    intro: "Necessitaràs energia. Mou la mà amb el dit o el ratolí i atrapa deu llaunes. Les til·les fan venir son: amb tres, tornes a començar.",
-    clue: 'No es beu.',
-    hints: ["Les llaunes són negres i verdes. Les tasses blanques són til·la: esquiva-les.", "T'ho poso fàcil: ara cauen més a poc a poc."],
-    mount(el, api) {
-      el.innerHTML = `<p class="count" role="status">Energia 0 de 10</p><div class="catch" tabindex="0" role="application" aria-label="Mou la mà amb el dit, el ratolí o les fletxes"><i class="mitt"></i></div><p class="msg" role="status"></p>`;
-      const box = $('.catch', el), mitt = $('.mitt', el), count = $('.count', el), msg = $('.msg', el);
-      let x = 50, got = 0, tea = 0, drops = [], last = performance.now(), next = 0, alive = true;
-      const setX = v => { x = Math.max(8, Math.min(92, v)); mitt.style.transform = `translateX(${(x - 50) / 100 * box.clientWidth}px)`; };
-      box.onpointerdown = box.onpointermove = e => { const r = box.getBoundingClientRect(); setX((e.clientX - r.left) / r.width * 100); };
-      box.onkeydown = e => { const d = { ArrowLeft: -7, ArrowRight: 7 }[e.key]; if (d) { e.preventDefault(); setX(x + d); } };
-      (function frame(now) {
-        if (!alive) return;
-        const dt = Math.min(0.05, (now - last) / 1000), W = box.clientWidth, H = box.clientHeight, slow = api.fails() >= 6 ? 0.65 : 1;
-        last = now;
-        if ((next -= dt) <= 0) {
-          next = 0.75;
-          const node = document.createElement('i'), type = Math.random() < 0.3 ? 'tea' : 'can';
-          node.className = 'drop ' + type; box.append(node);
-          drops.push({ node, type, x: 8 + Math.random() * 84, y: -14, v: (36 + Math.random() * 14 + got * 2) * slow });
-        }
-        drops = drops.filter(d => {
-          d.y += d.v * dt;
-          d.node.style.transform = `translate(${d.x / 100 * W}px, ${d.y / 100 * H}px)`;
-          const caught = d.y > 78 && d.y < 92 && Math.abs(d.x - x) < 12;
-          if (caught) { if (d.type === 'can') { got++; sfx.tap(); } else { tea++; sfx.bad(); } }
-          if (caught || d.y > 106) { d.node.remove(); return false; }
-          return true;
-        });
-        count.textContent = `Energia ${got} de 10` + (tea ? `, til·les ${tea} de 3` : '');
-        if (got >= 10) { alive = false; msg.textContent = 'Carregada. Avui no dorms.'; setTimeout(api.win, 900); return; }
-        if (tea >= 3) { api.fail(true); drops.forEach(d => d.node.remove()); drops = []; got = tea = 0; msg.textContent = 'Tres til·les i tens son. Tornem a començar.'; }
-        requestAnimationFrame(frame);
-      })(last);
-      return () => { alive = false; };
-    }
-  },
-  {
-    id: 'g6', side: 'A', c: 'blue', hash: 'eeb22d5c11512f9a2b88e04fd43763834bcc278fe75384f5a7b63299fc8ea57d', gate: '645b905806f4fc36dd9251d6ec6ff5f0402f52fca13fb5263dd701d4b863bc4a',
-    title: 'Heat',
-    intro: "Un cop net i sense soroll. La combinació són dos números: junts fan l'any en què De Niro i Pacino van seure a fer un cafè. Gira la roda fins al primer i deixa-la anar, després fins al segon, i estira la maneta.",
-    lock: { look: 'steel', intro: "En Neil McCauley no treballa amb aficionats. Abans d'acostar-te a la caixa forta, completa la seva frase.", q: "Don't let yourself get attached to anything you are not willing to walk out on in ___ flat if you feel the heat around the corner.", a: ['30', '30s', 'thirty', 'trenta', 'treinta', 'mig minut', 'medio minuto', 'half a minute'], hints: ["És menys d'un minut.", 'Mig minut exacte.'] },
-    clue: 'No són diners ni res que es guardi en una caixa forta.',
-    hints: ['Heat es va estrenar als noranta, cinc anys després de Goodfellas.', 'Primer el 19, després el 95, i estira la maneta.'],
-    mount(el, api) {
-      const ticks = Array.from({ length: 100 }, (_, n) => `<line y1="-96" y2="${n % 10 === 0 ? -76 : n % 5 === 0 ? -84 : -89}" transform="rotate(${n * 3.6})"/>`).join('');
-      const nums = Array.from({ length: 10 }, (_, k) => `<text transform="rotate(${k * 36}) translate(0 -60)">${k * 10}</text>`).join('');
-      el.innerHTML = `<div class="vault"><figure class="inside"><img src="assets/img/heat.jpg" alt="Al Pacino i Robert De Niro asseguts en una taula" width="800" height="500"><figcaption>Ni un bitllet. Només en Pacino i en De Niro, fent el cafè.</figcaption></figure><div class="door"><i class="bolt"></i><i class="bolt"></i><i class="bolt"></i><i class="bolt"></i>
-        <output class="reading" aria-hidden="true">0</output><i class="mark"></i>
-        <div class="dial" role="slider" tabindex="0" aria-label="Roda de la combinació" aria-valuemin="0" aria-valuemax="99" aria-valuenow="0"><svg viewBox="-100 -100 200 200" aria-hidden="true"><circle r="98" fill="#0D0E13"/><g stroke="#E9E6DD" stroke-width="1.6">${ticks}</g><g fill="#E9E6DD" font-size="15" font-weight="600" text-anchor="middle" dominant-baseline="middle">${nums}</g><circle r="36" fill="#3B4050"/><circle r="28" fill="#5A6072"/><rect x="-4" y="-30" width="8" height="60" rx="4" fill="#2B2F3C"/></svg></div>
-        <div class="lamps"><i></i><i></i></div>
-        <button type="button" class="handle">Estira la maneta</button></div></div><p class="msg" role="status"></p>`;
-      const dial = $('.dial', el), face = $('svg', dial), reading = $('.reading', el), lamps = $$('.lamps i', el), door = $('.door', el), msg = $('.msg', el);
-      let rot = 0, num = 0, lit = 0;
-      const near = (a, b) => Math.min(Math.abs(a - b), 100 - Math.abs(a - b)) <= 1;
-      knob(dial, d => {
-        rot += d; face.style.transform = `rotate(${rot}deg)`;
-        const n = dialNumber(rot);
-        if (n !== num) { num = n; reading.textContent = n; dial.setAttribute('aria-valuenow', n); sfx.clack(); }
-      }, -3.6, () => {
-        if (lit < 2 && near(num, [19, 95][lit])) { lamps[lit++].classList.add('on'); tone(320, 0.12, 'square', 0, 0.12); msg.textContent = lit === 1 ? 'Clac. El primer número ha entrat.' : 'Clac. Ja pots estirar la maneta.'; }
-      });
-      $('.handle', el).onclick = () => {
-        if (lit === 2) { door.classList.add('opened'); sfx.thud(); msg.textContent = 'Oberta. I mira qui hi havia a dins.'; setTimeout(api.win, 4200); return; }
-        api.fail(); msg.textContent = 'Tancada. Encara falta la combinació.';
-        door.classList.remove('shake'); void door.offsetWidth; door.classList.add('shake');
-      };
-    }
-  },
-  {
-    id: 'g7', side: 'A', c: 'ink', hash: '230d88a38bad4c944a0420894e780c2af4394c3a9b1b0a064f95f52e5ede4f61', gate: '6e6b2e899659e613df0d5c02907497c6aef36b25e3774b7a3701147b2810ed8f',
-    title: 'Goodfellas',
-    intro: "Carretera secundària, de nit. Al maleter d'en Henry Hill hi ha un problema embolicat amb estovalles. Fes-lo desaparèixer, pas a pas.",
-    lock: { look: 'note', intro: "En Jimmy t'ha deixat una nota al parabrisa. Si no saps què toca fer, no hi ha claus del cotxe.", q: "Com més me'n treus, més gran em faig.", a: ['forat', 'forats', 'clot', 'sot', 'fossa', 'fosa', 'tomba', 'tumba', 'pou', 'agujero', 'hoyo'], hints: ['Es fa amb una pala.', 'És el que cavaràs al costat de la carretera.'] },
-    clue: 'No es pot enterrar.',
-    hints: ['El problema és al maleter i la solució, sota terra.', "Toca el maleter per obrir-lo i toca a terra per cavar. Quan el forat ja no creixi, arrossega-hi el farcell i torna a tocar a terra per tapar-lo."],
-    mount(el, api) {
-      el.innerHTML = `<div class="gf"><i class="moon"></i><button type="button" class="ground" aria-label="Terra"></button><div class="car">${CAR}<i class="cavity"></i><button type="button" class="trunk" aria-label="Maleter del cotxe"></button></div><div class="hole"><i class="pit"></i><i class="mound"></i></div><button type="button" class="bundle" aria-label="Farcell embolicat amb estovalles" disabled></button></div><p class="msg" role="status"></p>`;
-      const gf = $('.gf', el), trunk = $('.trunk', el), ground = $('.ground', el), bundle = $('.bundle', el), hole = $('.hole', el), pit = $('.pit', el), mound = $('.mound', el), msg = $('.msg', el);
-      // Nothing on screen says what to do: she opens, digs, drags and covers as she finds out.
-      let dug = 0, covered = 0, buried = false, start = null, idle = true;
-      const knock = setInterval(() => { if (!trunk.disabled) sfx.thud(); }, 1700);
-      // Only a stretch with no progress counts towards the automatic hints.
-      const nag = setInterval(() => { if (idle) api.fail(true); idle = true; }, 14000);
-      trunk.onclick = () => { idle = false; gf.classList.add('open'); trunk.disabled = true; bundle.disabled = false; sfx.clack(); };
-      // The ground is the spade: eight taps dig the hole and, once the bundle is in, six more cover it.
-      ground.onclick = () => {
-        if (buried ? covered === 6 : dug === 8) return;
-        idle = false; sfx.thud();
-        if (!buried) { dug++; pit.style.transform = mound.style.transform = `scale(${0.3 + 0.7 * dug / 8})`; return; }
-        covered++; pit.style.opacity = bundle.style.opacity = 1 - covered / 6; mound.style.transform = `scale(${1 - covered / 6})`;
-        if (covered === 6) { msg.textContent = 'Aquí no ha passat res. Ara ja ets una dels nostres.'; setTimeout(api.win, 2400); }
-      };
-      // The bundle only goes into a hole as big as it gets; anywhere else it slides back into the trunk.
-      function drop(onHole) {
-        if (!onHole || dug < 8) { bundle.style.transform = ''; api.fail(true); return; }
-        buried = true; idle = false; bundle.disabled = true; sfx.thud();
-        // Layout offsets, not rects: the bundle may still be mid-transition from the drag.
-        bundle.style.transform = `translate(${hole.offsetLeft + hole.offsetWidth / 2 - bundle.offsetLeft - bundle.offsetWidth / 2}px, ${hole.offsetTop + hole.offsetHeight * 0.45 - bundle.offsetTop - bundle.offsetHeight / 2}px) scale(0.8)`;
-      }
-      bundle.onpointerdown = e => { start = [e.clientX, e.clientY]; bundle.setPointerCapture(e.pointerId); bundle.classList.add('drag'); };
-      // The scene may be shrunk to fit the screen: the finger's pixels become the scene's.
-      bundle.onpointermove = e => { if (!start) return; const k = el.offsetWidth / el.getBoundingClientRect().width; bundle.style.transform = `translate(${(e.clientX - start[0]) * k}px, ${(e.clientY - start[1]) * k}px)`; };
-      bundle.onpointerup = bundle.onpointercancel = () => {
-        if (!start) return;
-        start = null; bundle.classList.remove('drag');
-        const b = bundle.getBoundingClientRect(), h = hole.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
-        drop(cx > h.left && cx < h.right && cy > h.top - 24 && cy < h.bottom + 24);
-      };
-      bundle.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); drop(true); } };
-      return () => { clearInterval(knock); clearInterval(nag); };
-    }
-  },
-  {
-    id: 'g8', side: 'A', c: 'ink', hash: '77557c3e2f71b07b5f2b330a4e14ce593ffe9e28f15b17f99fdfe01107f71fda', gate: '564dcf496b81afa13a8d6caa8e6ffce74a9f7aeffb5ca5d0ae4fda33961a94e6',
+    id: 'g8', side: 'A', c: 'ink', hash: '77557c3e2f71b07b5f2b330a4e14ce593ffe9e28f15b17f99fdfe01107f71fda',
     title: 'Father, stretch my hands', song: 'kanye',
     intro: "En Kanye et deixa el sampler. Ell toca un beat i tu el repeteixes pad per pad. Són tres rondes i cada una és més llarga.",
     lock: { look: 'lcd', intro: 'En Kanye no deixa el sampler a qualsevol. Primer vol saber si tens mans per tocar-lo.', q: "Tinc cinc dits i cap os. M'estires i hi cap la teva mà.", a: ['guant', 'guants', 'guante', 'guantes'], hints: ["Es porta a l'hivern.", 'Va a parells i abriga les mans.'] },
     clue: 'No és un disc ni un concert.',
-    hints: ['Mira quins pads s’il·luminen i en quin ordre. Digues-los en veu alta mentre sonen.', "T'ho poso fàcil: ara els beats són una nota més curts."],
+    hints: ["Mira quins pads s'il·luminen i en quin ordre. Digues-los en veu alta mentre sonen.", "T'ho poso fàcil: ara els beats són una nota més curts."],
     mount(el, api) {
       const PADS = [['Bombo', sfx.kick], ['Caixa', sfx.snare], ['Plat', sfx.hat], ['Veu', sfx.vox]];
       el.innerHTML = `<div class="mpc"><p class="lcd" role="status">Sampler apagat</p><div class="pads">${PADS.map(([l], i) => `<button type="button" class="pad pad-${i}" disabled>${l}</button>`).join('')}</div><button type="button" class="btn">Engega el sampler</button></div>`;
@@ -456,12 +316,12 @@ const STEPS = [
     }
   },
   {
-    id: 'gg', side: 'A', c: 'paper', hash: 'fb39899e7ed51e9f3613e6e7f247e05330968fce61f0d3ed3d9ae575b3a3badc', gate: 'c156e1f3d6fb6b481967a9b1d83ab8c360b2e6763bb3b9390a1d1734a47021df',
+    id: 'gg', side: 'A', c: 'paper', hash: 'fb39899e7ed51e9f3613e6e7f247e05330968fce61f0d3ed3d9ae575b3a3badc',
     title: 'Gossip Girl',
     intro: "Bon dia, Upper East Siders. Gossip Girl envia quatre blasts, un darrere l'altre. Cada cop que te n'arribi un, toca de qui parla.",
     lock: { look: 'phone', intro: 'El mòbil de Gossip Girl està bloquejat. La contrasenya és la resposta.', q: "Si em tens, em vols explicar. Si m'expliques, ja no em tens.", a: ['secret', 'secrets', 'secreto', 'secretos'], hints: ['A Gossip Girl no li dura mai gaire.', 'És allò que la Blair et fa prometre que no explicaràs a ningú.'] },
     clue: 'No es porta posat. XOXO.',
-    hints: ['La reina de Constance porta diadema. La rossa va tornar de l’internat.', 'Blair: diadema. Serena: internat. Chuck: tres paraules. Dan: Brooklyn.'],
+    hints: ["La reina de Constance porta diadema. La rossa va tornar de l'internat.", 'Blair: diadema. Serena: internat. Chuck: tres paraules. Dan: Brooklyn.'],
     mount(el, api) {
       const pairs = [['Porta diadema i mana a les escales del Met.', 'Blair'], ["Va tornar de l'internat sense avisar ningú.", 'Serena'], ['Es presenta sempre amb tres paraules.', 'Chuck'], ['El noi solitari que ho escriu tot des de Brooklyn.', 'Dan']];
       el.innerHTML = `<div class="phone"><p class="phone-top">Gossip Girl</p><div class="blasts" role="status"></div><div class="names">${shuffle(pairs.map(p => p[1])).map(n => `<button type="button" class="opt">${n}</button>`).join('')}</div></div><p class="msg" role="status"></p>`;
@@ -501,7 +361,7 @@ const STEPS = [
     }
   },
   {
-    id: 'bsk', side: 'A', c: 'orange', hash: '846e32cb5fa8dc7cc8cc116ce4fee248b3f7e038ee9aaa3d5ca714be16855518', gate: '50a68c53273a4c9a32db8064df92f7b757298903fc16521b90876dcdf689a585',
+    id: 'bsk', side: 'A', c: 'orange', hash: '846e32cb5fa8dc7cc8cc116ce4fee248b3f7e038ee9aaa3d5ca714be16855518',
     title: 'Triple',
     intro: "Últims segons. En Magic Johnson te la passa sense mirar, com sempre, i ara la pilota és teva. Estira-la enrere com un tirador, apunta amb els punts i deixa-la anar. Fes tres cistelles.",
     lock: { look: 'score', intro: 'El marcador no arrenca fins que no responguis.', q: 'Tinc xarxa i no pesco res. Tot el que hi entra, torna a caure.', a: ['cistella', 'cistell', 'canastra', 'canasta', 'cercol', 'anella', 'aro'], hints: ['La tens penjada a tres metres de terra.', 'És on has de ficar la pilota.'] },
@@ -551,12 +411,12 @@ const STEPS = [
     }
   },
   {
-    id: 'g11', side: 'A', c: 'violet', hash: '65bc543520e8533b81c6ef41819c570aa2aeba18a95d0f2bd5ba00e8146984e3', gate: 'b01a8c9b5741f5c3dc1520fbcb0804f68698e295fe6ef1383af8151717902fef',
+    id: 'g11', side: 'A', c: 'violet', hash: '65bc543520e8533b81c6ef41819c570aa2aeba18a95d0f2bd5ba00e8146984e3',
     title: 'Bazinga',
     scene: '<p class="chalk">E = mc²</p><p class="chalk">∂ψ / ∂t</p><p class="chalk">73</p><p class="chalk">F = G·m₁m₂ / r²</p><p class="chalk">toc toc toc</p>',
     intro: 'Pedra, paper, tisora, llangardaix, Spock. Guanya tres rondes a en Sheldon abans que ell te les guanyi a tu.',
     lock: { look: 'door', num: true, intro: 'Ets davant del 4A. En Sheldon no obre fins que algú truca com cal.', q: 'En Sheldon truca 3 cops i diu el nom, i ho repeteix 3 vegades a cada porta. Avui visita 3 portes. Quants cops truca en total?', a: ['27', 'vint i set', 'vintiset', 'veintisiete'], hints: ['A cada porta: toc, toc, toc, tres vegades.', 'Són 9 cops per porta, i hi ha 3 portes.'] },
-    clue: 'Es fa, no es té.',
+    clue: 'No té piles ni pantalla.',
     hints: ['En Sheldon tria Spock gairebé sempre.', 'El paper i el llangardaix guanyen Spock.'],
     mount(el, api) {
       const hands = Object.keys(BEATS);
@@ -581,7 +441,7 @@ const STEPS = [
     }
   },
   {
-    id: 'g5', side: 'A', c: 'violet', hash: '7a04769748fd6601d09e83e2acd439c4e7a0372e85d318b1efdfcd33fc1715e9', gate: '6c3e2fc737ee1eac94296ccc79be1c8be8d49871dd3b6e390650a0a5155aa53f',
+    id: 'g5', side: 'A', c: 'violet', hash: '7a04769748fd6601d09e83e2acd439c4e7a0372e85d318b1efdfcd33fc1715e9',
     title: 'Nosaltres',
     intro: "Tres preguntes que només tu pots respondre, i una d'última que has d'escriure tu: què és el regal. Compte: a les tres primeres, cada error et fa esperar.",
     mount(el, api) {
@@ -604,7 +464,7 @@ const STEPS = [
     }
   },
   {
-    id: 'g9', side: 'B', c: 'ink', hash: '6443b32e18da5d70a205a1da27d472e0283d8d4efe4212c681ef4d95f94cba79', gate: 'aa0499b77bf66ae47660bb5bea9a0e87c57e74658b94c34de70639b1b4f0b5b1',
+    id: 'g9', side: 'B', c: 'ink', hash: '6443b32e18da5d70a205a1da27d472e0283d8d4efe4212c681ef4d95f94cba79',
     title: 'Effy',
     intro: "L'Effy ha escrit al mirall amb pintallavis i no malgasta ni les vocals. Torna-les a la frase: toca un forat i tria la vocal. Si piques a la babalà, s'enfadarà.",
     lock: { look: 'mirror', intro: "L'Effy t'ha deixat una frase al mirall, escrita amb pintallavis. Sense resposta, ni et mira.", q: 'Soc tan fràgil que, si dius el meu nom, em trenques.', a: ['silenci', 'silencio'], hints: ["És el que més li agrada a l'Effy.", 'És el que hi ha quan ningú diu res.'] },
@@ -645,7 +505,7 @@ const STEPS = [
     }
   },
   {
-    id: 'g10', side: 'B', c: 'teal', hash: 'a5be5f88534bf562d24d7dd3fec86a5815aa53db9a96c322c53202bc385d44cc', gate: 'c684d1c2d62b00c810a9ba7fe69a9f91305c89b4a7f715c23015802c878089aa',
+    id: 'g10', side: 'B', c: 'teal', hash: 'a5be5f88534bf562d24d7dd3fec86a5815aa53db9a96c322c53202bc385d44cc',
     title: 'La ràdio',
     intro: "Entre tant de soroll hi ha dues emissores que són teves. Gira la roda de la ràdio a poc a poc fins que les trobis totes dues.",
     clue: ["Les teves bandes són d'allà.", 'Comença per L.'],
@@ -680,8 +540,9 @@ const STEPS = [
     }
   },
   {
-    id: 'g12', side: 'B', c: 'ink', hash: '9b40482e3a260bc278ef8493f5323fda9efc8df8544fdc4a3b3d17200ea239cf', gate: '9985e496df7a8eff158ee113471c3f11722ea8f9f89ba7f215d2446cbbe544f6',
+    id: 'g12', side: 'B', c: 'ink', hash: '9b40482e3a260bc278ef8493f5323fda9efc8df8544fdc4a3b3d17200ea239cf',
     title: 'Sortides',
+    final: true,
     intro: 'Aeroport de Barcelona, estiu del 2027. Tens totes les pistes al panell. Escriu el destí i embarca.',
     mount(el, api) {
       const s = this, hints = ['És una capital europea on no es paga en euros.', 'Té set lletres i hi falten les vocals: L\u00a0_\u00a0N\u00a0D\u00a0R\u00a0_\u00a0S.'];
@@ -696,52 +557,101 @@ const STEPS = [
         api.fail(); $('.msg', el).textContent = 'Aquest vol no surt. ' + nudge(api.fails(), hints, 'Torna-hi.'); $('#dest', el).select();
       };
     }
-  },
-  {
-    id: 'fin', side: 'B', c: 'paper',
-    title: 'Londres, Clara',
-    intro: "Ens n'anem a Londres l'estiu del 2027, tu i l'Adrià. I sí: a Londres hi ha Sephora.",
-    mount(el) {
-      sfx.fanfare();
-      el.innerHTML = `<div class="pass"><div class="pass-main"><dl><div><dt>Passatgera</dt><dd>Clara</dd></div><div><dt>Acompanyant</dt><dd>Adrià</dd></div><div><dt>Data</dt><dd>Estiu 2027</dd></div><div><dt>Seient</dt><dd>1A, finestra</dd></div></dl><p class="route"><b>BCN</b><i aria-hidden="true"></i><span class="sr">cap a</span><b>LON</b></p></div><div class="pass-stub"><p>Regal de l'Adrià</p><div class="barcode" aria-hidden="true"></div></div></div><button type="button" class="btn ghost" id="again">Torna a començar</button>`;
-      $('#again', el).onclick = () => { if (confirm('Vols esborrar el progrés i tornar a la primera prova?')) go(0); };
-      if (calm) return;
-      const colors = ['#E0176E', '#FFCF33', '#0FA89B', '#5A3BD1', '#F26A1B'];
-      for (let i = 0; i < 70; i++) {
-        const p = document.createElement('i'); p.className = 'confetti';
-        p.style.cssText = `left:${Math.random() * 100}vw;background:${colors[i % 5]}`;
-        document.body.append(p);
-        p.animate([{ transform: 'translateY(-10vh) rotate(0)' }, { transform: `translateY(110vh) rotate(${Math.random() * 720 - 360}deg)` }], { duration: 2200 + Math.random() * 2200, delay: Math.random() * 900, easing: 'linear', fill: 'backwards' }).onfinish = () => p.remove();
-      }
-    }
   }
 ];
 
 /* ---------- motor ---------- */
-const KEY = 'clara-regal-3';
-const main = $('#main'), scene = $('#scene'), bar = $('.bar'), bSkip = $('#bSkip'), bSound = $('#bSound'), dSkip = $('#dSkip'), dClues = $('#dClues');
-let st = { i: 0 }, fails = 0, token = 0, cleanup, finish;
-try { st = JSON.parse(localStorage.getItem(KEY)) || st; } catch { /* see save() */ }
-if (!STEPS[st.i]) st.i = 0;
+const KEY = 'clara-calendari-1';
+// The clues she won before the calendar, in challenges that are no longer in it. She has them on any device.
+const PLAYED = ['No és un Birkin ni cap altre bolso.', 'No és maquillatge.', 'No es menja.', 'No es beu.', 'No són diners ni res que es guardi en una caixa forta.', 'No es pot enterrar.'];
+// SHA-256 of 'prova:' and 'obre:' plus Adrià's passwords: one plays as if it were a given day, the other opens the hours of the 24th early.
+const PROVA = 'f6bd382cd2b85d2a5ba268ba17f4e6829cbccd0c04d98b0a6ff098ce5d497d91';
+const OBRE = '1904735d9cf831dab54c24c5b4978c2406c3b9fdf9a8f58997c5d791de56db39';
+// The anecdotes, in the order they happened: one a day from the 13th, open from midnight on her device. Each game is in jocs/<id>.js.
+const DIES = ['andorra', 'saona', 'narbona', 'tacos', 'botigues', 'paula', 'pany', 'pasta', 'divendres', 'sofia', 'nit', 'quiz'];
+// SHA-256 of '<id>:' plus the password that skips that anecdote.
+const SALTA = {
+  andorra: '39a4637517e34e07bc832e8d941b0b8d085f1aec55255828dbff55abf72f4d2f', saona: '677eb876cc1cbcb17ba31566e58f7b10ccdef51026605d1e74c049de01880786',
+  narbona: 'e3eca66890a9efece4d7a3f0c2a3ca022d44d00548e14b4e29ddb74890b4a1b3', tacos: '4c342bbe4b6e84a5490643d2d6fb1366388d1c52c4991cbd069e512fd4cf32da',
+  botigues: '6a5cc497fd1c5404784e802de70a9935873e7e45426fd1aba4dc09eb99a1c849', paula: 'df47d391794c96cbd4f9a039ea78215fa9ed74a097462b2e9022060ebdbdabad',
+  pany: '617dd182beecf863dbb5019b10c3b82bb2e78f3123f89492b8dd093cf250c044', pasta: '70af0565aca7a99dd15d6e97eee207f05666e2780e111cbd5414b580851ef39b',
+  divendres: 'a01a9320ffdb7a43eb2f5ea76fe9612cc61643f5dcc7640dc1adcc1a195f8c6d', sofia: 'f90c2352ae2ba112282e48b0224689c6c3880f17471bda9faf7fd13e21d00ecf',
+  nit: '6f24d0e635cff85f5b474aa566906dd3de2316f25a7956f1b3825d2b35781b5e', quiz: '3b7d81fa8e2b2d8610aa4b9545546b7745edc8fb6fc44da6d442ef9f62d74f69'
+};
+// The challenges left from before the calendar keep their order, riddles and clues. Each hangs from a day and opens once that day's
+// episode and the challenge before it are won. The 24th is the reveal: after the quiz, Nosaltres and the trip, then one at each hour.
+const DIA_VELL = { g8: 17, gg: 19, bsk: 21, g11: 23, g5: 24, trip: 24, g9: 24, g10: 24, g12: 24 };
+const HORA = { g9: '12:00', g10: '17:00', g12: '20:30' };
+// The trip reveal follows Nosaltres and has no tag of its own in the calendar.
+for (const s of VELLS) { s.day = DIA_VELL[s.id]; s.hora = HORA[s.id]; s.vell = true; s.hidden = s.id === 'trip'; }
+
+// What London unlocks: the boarding pass. It appears when she finds it in Sortides, and stays in the album.
+const regal = () => `<div class="regal"><div class="pass"><div class="pass-main"><dl><div><dt>Passatgera</dt><dd>Clara</dd></div><div><dt>Acompanyant</dt><dd>Adrià</dd></div><div><dt>Data</dt><dd>Estiu 2027</dd></div><div><dt>Seient</dt><dd>1A, finestra</dd></div></dl><p class="route"><b>BCN</b><i aria-hidden="true"></i><span class="sr">cap a</span><b>LON</b></p></div><div class="pass-stub"><p>Regal de l'Adrià</p><div class="barcode" aria-hidden="true"></div></div></div></div>`;
+function confeti() {
+  if (calm) return;
+  const colors = ['#FF4F9A', '#FFD23F', '#2BA8FF', '#FFFFFF', '#1C2147'];
+  for (let i = 0; i < 70; i++) {
+    const p = document.createElement('i'); p.className = 'confetti';
+    p.style.cssText = `left:${Math.random() * 100}vw;background:${colors[i % 5]}`;
+    document.body.append(p);
+    p.animate([{ transform: 'translateY(-10vh) rotate(0)' }, { transform: `translateY(110vh) rotate(${Math.random() * 720 - 360}deg)` }], { duration: 2200 + Math.random() * 2200, delay: Math.random() * 900, easing: 'linear', fill: 'backwards' }).onfinish = () => p.remove();
+  }
+}
+
+// The album, open any time from the calendar: the keepsake of every episode she has won and a hole for the rest; after London, the pass.
+// A hole leads to its episode once that day has come; before, it is only a number.
+const ALBUM = {
+  id: 'album', bare: true,
+  mount(el, api, t) {
+    if (st.won.g12) $('.intro', main).innerHTML = t.regal;
+    el.innerHTML = `${st.won.g12 ? regal() : ''}<ol class="album">${STEPS.filter(s => !s.vell && s !== ALBUM).map(s => `<li>${st.won[s.id] ? episode(s) : obert(s) ? `<a class="forat" href="#${s.id}">${s.day}</a>` : `<span class="forat">${s.day}</span>`}</li>`).join('')}</ol>`;
+  }
+};
+
+const main = $('#main'), scene = $('#scene'), bHome = $('#bHome'), bSkip = $('#bSkip'), bSound = $('#bSound'), dSkip = $('#dSkip'), dClues = $('#dClues'), dHora = $('#dHora');
+let STEPS, st = { won: {}, open: {} }, fails = 0, token = 0, cleanup, finish, again = false, fake = null, rellotge;
+try { st = { ...st, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { /* see save() */ }
 
 async function sha(s) {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 }
-// side A is the hunt for what the gift is; side B, for where. A step may give one clue or two.
-function cluesOf(side) { return STEPS.slice(0, st.i + (st.won === STEPS[st.i].id ? 1 : 0)).filter(s => s.side === side).flatMap(s => s.clue || []); }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch { /* private mode: play without saving */ } }
-
-function go(i) {
-  st.i = i; st.open = st.won = null;
-  save(); render();
+const now = () => fake || new Date();
+// Side A is what the gift is; side B, where. A challenge may give one clue or two.
+const cluesOf = side => [...(side === 'A' ? PLAYED : []), ...VELLS.filter(s => s.side === side && st.won[s.id]).flatMap(s => s.clue || [])];
+// The keepsake of an anecdote: the title card between two halves of an anime episode.
+const episode = s => `<figure class="eyecatch"><div class="card">${s.pic || ''}<p class="ep">${T.cal.episodi.replace('{n}', s.day)}</p></div><figcaption>${T[s.id].peu}</figcaption></figure>`;
+// The challenge before: the trip reveal is an interlude, so missing it never blocks the one after.
+const anterior = s => VELLS.slice(0, VELLS.indexOf(s)).filter(x => !x.hidden).pop();
+// A step of the 24th still before its hour. Adrià's password skips the hours, never the order or the day.
+const espera = s => !!s.hora && !st.clau && !isOpen(s.day, now(), ...s.hora.split(':').map(Number));
+// Why a step is shut ('' if open): its day has not come, that day's episode or the challenge before is not won, or its hour has not come.
+function tancat(s) {
+  if (s === ALBUM) return '';
+  if (!isOpen(s.day, now())) return 'dia';
+  if (!s.vell) return '';
+  const p = anterior(s);
+  return !st.won[DIES[s.day - 13]] ? 'episodi' : p && !st.won[p.id] ? 'abans' : espera(s) ? 'hora' : '';
 }
+const obert = s => !tancat(s);
+const motiu = (s, why) => ({ dia: T.cal.shut, episodi: T.cal.primer, abans: T.cal.abans, hora: T.cal.hora })[why].replace('{n}', s.day).replace('{h}', s.hora);
+
+// The screen on show lives in the address (#andorra; nothing is the calendar), so the phone's back button works.
+const step = () => STEPS.find(s => s.id === location.hash.slice(1));
+function go(id = '') { if (location.hash.slice(1) === id) render(); else location.hash = id; }
+addEventListener('hashchange', () => render());
+// Left open overnight, the calendar opens the new day when she comes back to it.
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !step()) render(); });
 
 // A game taller than the room the screen leaves it shrinks to fit, so no challenge needs scrolling.
 function fit() {
-  const g = $('.game', main);
+  // The album is long on purpose: it scrolls.
+  const g = $('.game:not(.free)', main);
+  if (!g) return;
   g.style.transform = g.style.marginBottom = '';
-  const h = g.offsetHeight, over = document.documentElement.scrollHeight - innerHeight;
+  // The entry slide holds main a little low for a moment: that offset is not overflow (rounded up, as scrollHeight is whole pixels).
+  const h = g.offsetHeight, over = document.documentElement.scrollHeight - innerHeight - Math.ceil(Math.max(0, new DOMMatrix(getComputedStyle(main).transform).m42));
   if (over <= 0 || !h) return;
   // Below this scale the game is too small to play: the page scrolls instead.
   const k = Math.max(0.6, 1 - over / h);
@@ -749,71 +659,178 @@ function fit() {
 }
 const fitter = new ResizeObserver(fit);
 addEventListener('resize', fit);
+// The entry slide and late web fonts change the height after the first measure: measure again once they settle.
+main.addEventListener('animationend', e => { if (e.target === main) fit(); });
+document.fonts?.addEventListener('loadingdone', fit);
+
+const KEY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M11.7 12H22M18.5 12v4M21.5 12v3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
+
+function slip(s, avui) {
+  const why = tancat(s), won = st.won[s.id], cls = `${won ? ' won' : ''}${why ? ' shut' : ''}${why === 'episodi' ? ' episodi' : ''}`;
+  // An old challenge hangs from its day as a tag, showing its hour while it waits for it; once its day has come, a dashed tag waits for the episode.
+  // Only the number shows on a door, so what is behind it stays a surprise.
+  if (s.vell) {
+    const hora = !won && espera(s);
+    return `<button type="button" class="tag${cls}${hora ? ' hora' : ''}" data-id="${s.id}" aria-label="${s.day}${s.hora ? ', ' + s.hora : ''}: ${won ? T.cal.won : T.cal.repte}${!won && why ? '. ' + motiu(s, why) : ''}">${won ? T.cal.won : hora ? s.hora : KEY_ICON}</button>`;
+  }
+  const label = won ? T.cal.won : why ? T.cal.closed : T[s.id]?.title;
+  return `<button type="button" class="door${cls}${avui && !won ? ' avui' : ''}" data-id="${s.id}" aria-label="${s.day}: ${label}"><b>${s.day}</b>${won ? `<span>${T.cal.won}</span>` : avui ? `<small>${T.cal.avui}</small>` : ''}</button>`;
+}
+
+// Where the 25th was: a strip of twelve frames that fills as she wins episodes, with the boarding pass once London is found.
+function tira() {
+  const n = DIES.filter(id => st.won[id]).length;
+  return `<button type="button" class="door llibre" data-id="album" aria-label="${T.cal.album}: ${T.cal.records.replace('{n}', n)}${st.won.g12 ? ', ' + T.cal.ambRegal : ''}"><b>${T.cal.album}</b><i class="tira">${DIES.map(id => `<i${st.won[id] ? ' class="ple"' : ''}></i>`).join('')}</i>${st.won.g12 ? '<small>BCN–LON</small>' : ''}</button>`;
+}
+
+function cover() {
+  document.body.classList.add('anime'); document.body.dataset.c = 'cel'; document.body.dataset.s = 'cal'; document.body.removeAttribute('data-locked');
+  scene.innerHTML = '';
+  bHome.hidden = bSkip.hidden = true;
+  fitter.disconnect();
+  main.classList.remove('split');
+  const d = now(), avui = d.getFullYear() === 2026 && d.getMonth() === 11 ? d.getDate() : 0;
+  // The 24th hangs its chain of tags in a row of its own: the reveal, in order, each with its hour while it waits.
+  const dia = n => { const [door, ...tags] = STEPS.filter(s => s.day === n && !s.hidden), t = tags.map(s => slip(s)).join(''); return slip(door, n === avui) + (n === 24 ? `<span class="cadena">${t}</span>` : t); };
+  main.innerHTML = `<h1>${T.cal.title}</h1><p class="intro">${T.cal.intro}</p><ol class="cal">${DIES.map((_, i) => `<li${i === 11 ? ' class="li-24"' : ''}>${dia(13 + i)}</li>`).join('')}<li class="li-album">${tira()}</li></ol><p class="hint" role="status"></p>`;
+  main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter');
+  $$('[data-id]', main).forEach(b => b.onclick = () => {
+    const s = STEPS.find(x => x.id === b.dataset.id), why = tancat(s);
+    if (!why) return go(s.id);
+    sfx.clack();
+    if (why !== 'dia' && espera(s)) return hora(s, why);
+    $('.hint', main).textContent = motiu(s, why);
+  });
+  // Left open on the 24th, the calendar opens each hour's tag when it comes.
+  clearTimeout(rellotge);
+  const prox = Math.min(...STEPS.filter(espera).map(s => new Date(2026, 11, s.day, ...s.hora.split(':').map(Number)) - now()));
+  if (!fake && prox < 864e5) rellotge = setTimeout(() => step() || render(), prox + 500);
+}
+
+// A tag of the 24th before its hour: when it opens (and what comes first: the day's episode or the tags before), and the box for Adrià's password.
+let esperant;
+function hora(s, why) {
+  esperant = s;
+  $('#clau').value = ''; $('#clauErr').textContent = '';
+  const primer = { episodi: T.cal.primerEpisodi, abans: T.cal.primerAbans }[why];
+  $('#horaMotiu').textContent = motiu(s, 'hora') + (primer ? ' ' + primer.replace('{n}', s.day) : '');
+  dHora.showModal();
+}
 
 function render() {
-  cleanup?.(); stopSongs(); fails = 0;
-  const s = STEPS[st.i], tok = ++token;
-  // A gate shuts a step until she types its password. Behind the gate, a riddle guards some games:
-  // until she solves it, the step shows the riddle, which gives its own hints.
-  const won = st.won === s.id, shut = !!s.gate && !won && st.key !== s.id;
-  const lock = shut ? GATE : s.lock && !won && st.open !== s.id ? s.lock : null, hints = lock ? null : s.hints;
-  // Shut, the step borrows the cover's backdrop, so nothing gives the challenge behind it away.
-  document.body.dataset.c = lock?.c || s.c; document.body.dataset.s = shut ? 'gate' : s.id;
-  // A locked step may look different until its riddle is solved: the boutique is black and white.
+  cleanup?.(); cleanup = null; stopSongs(); fails = 0;
+  const s = step(), tok = ++token;
+  if (!s || !obert(s)) return cover();
+  const t = T[s.id] || s, won = st.won[s.id] && !again;
+  again = false;
+  // A riddle guards some old challenges until she solves it.
+  const lock = s.lock && !won && !st.open[s.id] ? s.lock : null, hints = lock ? null : t.hints;
+  // The calendar and the anecdotes are a TV anime; an old challenge keeps its own look until its redrawing in jocs/vells/ arrives.
+  const anime = !s.vell || !!s.anime;
+  document.body.classList.toggle('anime', anime);
+  document.body.dataset.c = anime ? 'cel' : lock?.c || s.c || 'cel'; document.body.dataset.s = s.id;
+  // A locked step may look different until its riddle is solved: the boutique was black and white.
   document.body.toggleAttribute('data-locked', !!lock);
-  scene.innerHTML = shut ? '' : s.scene || '';
-  bar.classList.toggle('off', !!s.bare);
-  bSkip.hidden = !s.hash || shut;
-  main.innerHTML = `<h1>${lock?.title || s.title}</h1><p class="intro">${lock ? lock.intro : s.intro}</p><div class="game"></div><p class="hint" role="status"></p>`;
-  // A challenge puts its text beside the game on a wide screen; the cover and the two reveals stay centred.
-  main.classList.toggle('split', !!s.hash);
+  scene.innerHTML = !anime ? s.scene || '' : '';
+  bHome.hidden = false; bSkip.hidden = !s.hash || !s.mount || won;
+  const intro = lock ? lock.intro : s.mount ? t.intro : T.ui.soon;
+  // In the anime look the hint sits above the game: on a narrow screen it takes the place of the intro, so the game does not move when it appears.
+  main.innerHTML = !anime
+    ? `<h1>${lock?.title || t.title}</h1><p class="intro">${intro}</p><div class="game"></div><p class="hint" role="status"></p>`
+    : `<h1>${lock?.title || t.title}</h1><p class="intro">${intro}</p><p class="hint" role="status"></p><div class="game${s.bare ? ' free' : ''}"></div>`;
+  // A challenge puts its text beside the game on a wide screen.
+  main.classList.toggle('split', !!s.mount && !s.bare);
   main.classList.remove('enter'); void main.offsetWidth; main.classList.add('enter');
   scrollTo(0, 0);
   const el = $('.game', main), hint = $('.hint', main);
   fitter.disconnect(); fitter.observe(el); fitter.observe(hint);
-  // A timer from a step she already left must not touch the next one.
+  const home = `<button type="button" class="btn" data-home>${T.ui.back}</button>`;
+  const denou = `<button type="button" class="btn ghost" data-again>${T.ui.again}</button>`;
+  if (!s.mount) { el.innerHTML = home; $('[data-home]', el).onclick = () => go(); return; }
+  // An old challenge with nothing to give leads on to the next one if it is open (Nosaltres to "it is a trip"), or else to the calendar.
+  const passa = s.vell && !s.clue && !s.final;
+  const onward = () => { const n = VELLS[VELLS.indexOf(s) + 1]; go(n && obert(n) ? n.id : ''); };
+  // A timer from a screen she already left must not touch the next one.
   const live = f => (...a) => { if (tok === token) f(...a); };
-  // Winning and skipping with the password end the step the same way.
-  const card = clues => {
-    el.innerHTML = `<div class="clue"><h2>${clues.length > 1 ? 'Has guanyat dues pistes' : 'Has guanyat una pista'}</h2>${clues.map(c => `<p>${c}</p>`).join('')}<button type="button" class="btn">Següent prova</button></div>`;
-    const b = $('.btn', el); b.onclick = () => go(st.i + 1); b.focus();
+  // Winning and skipping with the password end a challenge the same way: an anecdote with its keepsake, an old challenge with its clue,
+  // and Sortides with the gift itself: the boarding pass.
+  const card = () => {
+    bSkip.hidden = true;
+    if (s.final) {
+      $('h1', main).innerHTML = T.regal.title; $('.intro', main).innerHTML = T.regal.intro;
+      el.innerHTML = `${regal()}<div class="row">${home}</div>`;
+    } else if (s.vell) {
+      const clues = [].concat(s.clue);
+      // The clue stays, and the game can be played again: without the button a won challenge would never show its game any more.
+      el.innerHTML = `<div class="clue"><h2>${clues.length > 1 ? T.ui.dues : T.ui.una}</h2>${clues.map(c => `<p>${c}</p>`).join('')}<div class="row">${home}${denou}</div></div>`;
+    } else {
+      el.innerHTML = `${episode(s)}<div class="row">${home}${denou}</div>`;
+    }
+    if (!s.final) $('[data-again]', el).onclick = () => { again = true; render(); };
+    $('[data-home]', el).onclick = () => go();
+    $('[data-home]', el).focus({ preventScroll: true });
   };
   finish = live(() => {
     token++; cleanup?.(); cleanup = null;
-    const clues = [].concat(s.clue || []);
-    if (!clues.length) return go(st.i + 1);
-    sfx.ok(); hint.textContent = '';
+    hint.textContent = '';
+    // Saved now, so a reload on the card does not make her win the game again.
+    st.won[s.id] = 1; save();
+    if (passa) return onward();
+    if (s.final) { sfx.fanfare(); confeti(); } else sfx.ok();
     if (s.song) playSong(s.song, 0.9);
-    // Saved now, so a reload on this card does not make her win the game again.
-    st.won = s.id; save();
-    card(clues);
+    card();
   });
-  if (won) { cleanup = null; card([].concat(s.clue)); return; }
+  if (won) return passa ? onward() : card();
   const api = {
     fails: () => fails,
     win: finish,
+    // The game is won but its closing lines still wait for her "Següent": saved now, so leaving before the keepsake does not lose the win.
+    guanyat: live(() => { st.won[s.id] = 1; save(); }),
     fail: live(quiet => {
       if (!quiet) sfx.bad();
       fails++;
       if (hints && (fails === 3 || fails === 6)) hint.textContent = hints[fails === 3 ? 0 : 1];
     })
   };
-  cleanup = (shut ? gate(el, s, live(() => { st.key = s.id; save(); render(); })) : lock ? riddle(el, api, lock, live(() => { st.open = s.id; save(); render(); })) : s.mount(el, api)) || null;
+  cleanup = (lock ? riddle(el, api, lock, live(() => { st.open[s.id] = 1; save(); render(); })) : s.mount(el, api, t)) || null;
 }
 
-bSound.onclick = () => { muted = !muted; if (muted) stopSongs(); bSound.setAttribute('aria-pressed', String(!muted)); bSound.textContent = muted ? 'Sense so' : 'So'; };
+bHome.onclick = () => go();
+bSound.onclick = () => { muted = !muted; if (muted) stopSongs(); bSound.setAttribute('aria-pressed', String(!muted)); bSound.textContent = muted ? T.ui.noSo : T.ui.so; };
 $('#bClues').onclick = () => {
-  const html = ['A', 'B'].map(side => { const c = cluesOf(side); return c.length ? `<h3>${side === 'A' ? 'Què és el regal' : 'On és'}</h3><ul>${c.map(x => `<li>${x}</li>`).join('')}</ul>` : ''; }).join('');
-  $('#cluesList').innerHTML = html || '<p>Encara no tens cap pista. Guanya un repte i en tindràs la primera.</p>';
+  $('#cluesList').innerHTML = ['A', 'B'].map(side => { const c = cluesOf(side); return c.length ? `<h3>${side === 'A' ? T.ui.que : T.ui.on}</h3><ul>${c.map(x => `<li>${x}</li>`).join('')}</ul>` : ''; }).join('');
   dClues.showModal();
 };
 bSkip.onclick = () => { $('#pwd').value = ''; $('#pwdErr').textContent = ''; dSkip.showModal(); };
 $$('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
 $('#fSkip').onsubmit = async e => {
   e.preventDefault();
-  const s = STEPS[st.i];
-  if (await sha(s.id + ':' + norm($('#pwd').value)) !== s.hash) { $('#pwdErr').textContent = "Aquesta contrasenya no és la d'aquest repte. Torna-la a escriure o demana-la a l'Adrià."; return; }
+  const s = step();
+  if (!s || await sha(s.id + ':' + norm($('#pwd').value)) !== s.hash) { $('#pwdErr').textContent = T.ui.badPwd; return; }
   dSkip.close(); finish();
 };
+// Adrià's password opens the hours of the 24th for good; the tag she tapped opens if nothing else keeps it shut.
+$('#fHora').onsubmit = async e => {
+  e.preventDefault();
+  if (await sha('obre:' + norm($('#clau').value)) !== OBRE) { $('#clauErr').textContent = T.ui.badPwd; return; }
+  st.clau = 1; save();
+  dHora.close();
+  const why = tancat(esperant);
+  if (!why) return go(esperant.id);
+  render(); $('.hint', main).textContent = motiu(esperant, why);
+};
 
-render();
+// The games in jocs/ register themselves after this file loads, so the calendar is put together once the page is parsed.
+// ?prova=PASSWORD:2026-12-20 plays as if it were noon on that day, ?prova=PASSWORD:2026-12-24T21:00 at that hour.
+// It lives in memory only, so her phone cannot get stuck in it.
+addEventListener('DOMContentLoaded', async () => {
+  // An old challenge redrawn in jocs/vells/<id>.js replaces its game and texts, keeps its riddle and clues, and turns anime.
+  for (const s of VELLS) if (JOCS[s.id]) Object.assign(s, JOCS[s.id], { anime: true });
+  STEPS = [...DIES.map((id, i) => ({ id, day: 13 + i, hash: SALTA[id], ...JOCS[id] })), ...VELLS, ALBUM];
+  const [pwd, ...at] = (new URLSearchParams(location.search).get('prova') || '').split(':'), day = at.join(':');
+  if (day && await sha('prova:' + norm(pwd)) === PROVA) {
+    fake = new Date(day.includes('T') ? day : day + 'T12:00');
+    if (isNaN(fake)) fake = null;
+  }
+  render();
+});

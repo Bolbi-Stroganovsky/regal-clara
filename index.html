@@ -4,20 +4,45 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#15121C">
+<meta name="theme-color" content="#0D47D9">
 <title>Per a la Clara</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="assets/img/icon-180.png">
-<link rel="preload" href="assets/fonts/bodoni-moda-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/dela-gothic-one-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/mplus2-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="anime.css">
+<link rel="stylesheet" href="jocs/andorra.css">
+<link rel="stylesheet" href="jocs/vells/comu.css">
+<link rel="stylesheet" href="jocs/saona.css">
+<link rel="stylesheet" href="jocs/narbona.css">
+<link rel="stylesheet" href="jocs/tacos.css">
+<link rel="stylesheet" href="jocs/botigues.css">
+<link rel="stylesheet" href="jocs/paula.css">
+<link rel="stylesheet" href="jocs/pany.css">
+<link rel="stylesheet" href="jocs/pasta.css">
+<link rel="stylesheet" href="jocs/divendres.css">
+<link rel="stylesheet" href="jocs/sofia.css">
+<link rel="stylesheet" href="jocs/nit.css">
+<link rel="stylesheet" href="jocs/quiz.css">
+<link rel="stylesheet" href="jocs/vells/g8.css">
+<link rel="stylesheet" href="jocs/vells/gg.css">
+<link rel="stylesheet" href="jocs/vells/bsk.css">
+<link rel="stylesheet" href="jocs/vells/g11.css">
+<link rel="stylesheet" href="jocs/vells/g5.css">
+<link rel="stylesheet" href="jocs/vells/trip.css">
+<link rel="stylesheet" href="jocs/vells/g9.css">
+<link rel="stylesheet" href="jocs/vells/g10.css">
+<link rel="stylesheet" href="jocs/vells/g12.css">
 </head>
-<body data-c="ink">
+<body class="anime" data-c="cel">
 <div id="scene" aria-hidden="true"></div>
 <header class="bar">
   <div class="bar-actions">
+    <button type="button" id="bHome" hidden>Calendari</button>
     <button type="button" id="bClues">Pistes</button>
     <button type="button" id="bSound" aria-pressed="true">So</button>
-    <button type="button" id="bSkip">Saltar</button>
+    <button type="button" id="bSkip" hidden>Saltar</button>
   </div>
 </header>
 <main id="main"></main>
@@ -42,8 +67,44 @@
   <button type="button" class="btn" data-close>Tancar</button>
 </dialog>
 
+<dialog id="dHora" aria-labelledby="dHoraT">
+  <form method="dialog" id="fHora">
+    <h2 id="dHoraT">Encara no és l'hora</h2>
+    <p id="horaMotiu"></p>
+    <label for="clau">O amb la contrasenya de l'Adrià</label>
+    <input id="clau" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" inputmode="numeric">
+    <p class="err" id="clauErr" role="alert"></p>
+    <div class="row">
+      <button type="submit" class="btn">Obre</button>
+      <button type="button" class="btn ghost" data-close>Tanca</button>
+    </div>
+  </form>
+</dialog>
+
 <noscript><p style="padding:2rem">Aquest regal necessita JavaScript per obrir-se.</p></noscript>
 <script src="data.js"></script>
+<script src="textos.js"></script>
 <script src="app.js"></script>
+<script src="jocs/andorra.js"></script>
+<script src="jocs/saona.js"></script>
+<script src="jocs/narbona.js"></script>
+<script src="jocs/tacos.js"></script>
+<script src="jocs/botigues.js"></script>
+<script src="jocs/paula.js"></script>
+<script src="jocs/pany.js"></script>
+<script src="jocs/pasta.js"></script>
+<script src="jocs/divendres.js"></script>
+<script src="jocs/sofia.js"></script>
+<script src="jocs/nit.js"></script>
+<script src="jocs/quiz.js"></script>
+<script src="jocs/vells/g8.js"></script>
+<script src="jocs/vells/gg.js"></script>
+<script src="jocs/vells/bsk.js"></script>
+<script src="jocs/vells/g11.js"></script>
+<script src="jocs/vells/g5.js"></script>
+<script src="jocs/vells/trip.js"></script>
+<script src="jocs/vells/g9.js"></script>
+<script src="jocs/vells/g10.js"></script>
+<script src="jocs/vells/g12.js"></script>
 </body>
 </html>

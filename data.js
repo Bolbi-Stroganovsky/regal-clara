@@ -25,4 +25,11 @@ function answerKey(s) {
   return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter(w => w && !FILLER.includes(w)).join(' ');
 }
 
-if (typeof module !== 'undefined') module.exports = { BEATS, norm, dialNumber, answerKey };
+// A day of December 2026 opens at midnight on her device (or at the hour given) and stays open afterwards.
+// Built from numbers: new Date('2026-12-13') would be midnight UTC, an hour late in Barcelona.
+// The 25th no longer has a door; its 20:30 case stays only because test.js still checks it.
+function isOpen(day, now, h = 0, m = 0) {
+  return now >= (day === 25 ? new Date(2026, 11, 24, 20, 30) : new Date(2026, 11, day, h, m));
+}
+
+if (typeof module !== 'undefined') module.exports = { BEATS, norm, dialNumber, answerKey, isOpen };
