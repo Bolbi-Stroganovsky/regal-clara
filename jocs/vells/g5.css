@@ -1,0 +1,121 @@
+/* Old challenge g5, "Nosaltres": a TV quiz show. Everything hangs from .v-g5; the tokens, .vn and .btn come from anime.css. */
+/* Registered, so the clock's ring empties smoothly instead of in jumps. */
+@property --vg5-p { syntax: "<number>"; inherits: false; initial-value: 1; }
+/* One column that may shrink: the answer field must not push the game wider than a phone. */
+.v-g5 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: min(100%, 32rem); margin-inline: auto; font-family: var(--text); color: var(--line); text-align: left; }
+
+/* The TV: the studio on top, the question as a lower third under it. */
+.vg5-tv { position: relative; overflow: hidden; border: 3px solid var(--line); border-radius: 8px; background: var(--line); box-shadow: 5px 5px 0 var(--line); }
+.vg5-escena { position: relative; }
+.vg5-svg { display: block; width: 100%; height: auto; aspect-ratio: 360 / 112; }
+.vg5-preg { position: relative; min-height: 3.6rem; padding: 13px 12px 8px; display: grid; align-content: center; background: var(--line); color: var(--white); border-top: 3px solid var(--yellow); }
+.vg5-preg.vg5-entra { animation: vg5-tercer 360ms var(--ease-out); }
+.vg5-num { position: absolute; top: -12px; left: 10px; padding: 1px 10px; background: var(--pink); color: var(--white); border: 2.5px solid var(--line); skew: -12deg; font: 800 0.75rem/1.4 var(--text); letter-spacing: 0.04em; }
+.v-g5 .vg5-q { font: 400 clamp(1rem, 4.4vw, 1.2rem)/1.2 var(--display); text-wrap: balance; }
+
+/* The studio: rays turn, the spotlights sweep, the sign's bulbs blink, the egg on the lectern breathes. */
+.vg5-raigs { transform-box: view-box; transform-origin: 180px 32px; animation: vg5-gira 30s linear infinite; }
+.vg5-llum { transform-box: view-box; animation: vg5-escombra 3.2s ease-in-out infinite alternate; }
+.vg5-llum-e { transform-origin: 62px 0; }
+.vg5-llum-d { transform-origin: 298px 0; animation-delay: -1.6s; }
+.vg5-b0 { animation: vg5-parpella 900ms steps(1) infinite; }
+.vg5-b1 { animation: vg5-parpella 900ms steps(1) -450ms infinite; }
+.vg5-ou { transform-box: fill-box; transform-origin: 50% 100%; animation: vg5-respira 2.4s ease-in-out infinite alternate; }
+.vg5-zzz { animation: vg5-zzz 2.4s ease-out infinite; }
+.vg5-lamp { transition: fill 200ms; }
+.vg5-lamp.vg5-on { fill: var(--yellow); }
+/* The floor manager holds up his sign on a right answer; Bruce turns his back (his eyes go) on a wrong one. */
+.vg5-cartell { transform: translateY(48px); transition: transform 260ms cubic-bezier(.3, 1.5, .5, 1); }
+.vg5-bravo .vg5-cartell { transform: translateY(0); }
+.vg5-ulls { transition: opacity 120ms; }
+.vg5-mec .vg5-ulls { opacity: 0; }
+.vg5-tremola .vg5-tv { animation: vg5-tremola 380ms ease-out; }
+.v-g5[data-fase="final"] .vg5-llum, .v-g5[data-fase="fi"] .vg5-llum { fill: var(--pink); opacity: 0.35; }
+.v-g5[data-fase="final"] .vg5-raigs, .v-g5[data-fase="fi"] .vg5-raigs { fill: var(--yellow); opacity: 0.22; }
+
+/* The quiz clock while the options are locked, at the end of the lower third: a ring that empties second by second. */
+.vg5-rellotge { position: absolute; right: 10px; top: -46px; width: 3.4rem; aspect-ratio: 1; display: grid; place-items: center; border: 3px solid var(--line); border-radius: 50%;
+  background: conic-gradient(var(--pink) calc(var(--vg5-p, 1) * 1turn), var(--white) 0); box-shadow: 3px 3px 0 var(--line); transition: --vg5-p 1s linear; }
+.vg5-rellotge b { display: grid; place-items: center; width: 70%; aspect-ratio: 1; border: 2.5px solid var(--line); border-radius: 50%; background: var(--yellow); font: 400 1.25rem/1 var(--display); }
+/* Over the marquee, so the floor manager's sign and Bruce stay in view below it. */
+.vg5-avis { position: absolute; inset: 14% 0 auto; text-align: center; pointer-events: none; font: 400 clamp(1.5rem, 7vw, 2.2rem)/1 var(--display); color: var(--yellow); rotate: -4deg;
+  text-shadow: 3px 0 var(--line), -3px 0 var(--line), 0 3px var(--line), 0 -3px var(--line), 2px 2px var(--line), -2px -2px var(--line), 5px 5px 0 var(--line); animation: vg5-segell 320ms cubic-bezier(.3, 1.6, .5, 1); }
+.vg5-avis.vg5-no { color: var(--pink); }
+/* The stamp lands on the marquee: hide its letters meanwhile, or they peek out around the word. */
+.vg5-retol { transition: opacity 120ms; }
+.v-g5:has(.vg5-avis) .vg5-retol { opacity: 0; }
+
+/* The win: a title card over the whole TV, and confetti. */
+.vg5-carta { position: absolute; inset: 0; display: grid; place-items: center; padding: 12px; text-align: center; animation: vg5-entra 300ms ease-out;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, var(--pink) 0 6deg, #FF79B4 6deg 12deg); }
+.vg5-carta p { font: 400 clamp(1.6rem, 8vw, 2.6rem)/1.05 var(--display); color: var(--white); text-wrap: balance; rotate: -3deg; animation: vg5-segell 420ms cubic-bezier(.3, 1.6, .5, 1);
+  text-shadow: 3px 0 var(--line), -3px 0 var(--line), 0 3px var(--line), 0 -3px var(--line), 2px 2px var(--line), -2px -2px var(--line), 2px -2px var(--line), -2px 2px var(--line), 6px 6px 0 var(--yellow); }
+.vg5-confeti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.vg5-confeti i { position: absolute; top: -12px; width: 8px; height: 12px; border: 1.5px solid var(--line); animation: vg5-cau 1.8s ease-in both; }
+
+/* The talk box, compact: the badge is Adrià's, or the floor manager's face drawn in g5.js. The face (sized in anime.css) is a portrait
+   that sits on the box's bottom and sticks out above its top edge by up to --vn-sobre, into the gap under the TV, so the box barely grows. */
+.v-g5 .vn { grid-template-columns: var(--vn-cara) 1fr; gap: 10px; margin: max(6px, calc(var(--vn-sobre) - 8px)) 0 0; padding: 8px 12px 8px 8px; }
+.v-g5 .vn-face { width: var(--vn-cara); align-self: end; margin-top: calc(-11px - var(--vn-sobre)); }
+.v-g5 .vn-face img, .v-g5 .vn-face svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.v-g5 .vn-name { left: calc(var(--vn-cara) + 18px); font-size: 13px; }
+.v-g5 .vn-text { font-size: 15px; line-height: 1.3; }
+
+/* The contestant's desk: four lettered answer plates, or the clues and the field of the final. One height for every phase. */
+.vg5-panel { display: grid; align-content: center; gap: 8px; min-height: 158px; padding: 8px 10px; background: var(--white); border: 3px solid var(--line); border-radius: 8px; box-shadow: 5px 5px 0 var(--sky-b); }
+.vg5-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; transition: opacity 200ms; }
+.vg5-opts.vg5-bloc { opacity: 0.5; }
+.vg5-opt { position: relative; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px; min-height: 50px; padding: 5px 10px 5px 7px; text-align: left; cursor: pointer;
+  background: var(--white); color: var(--line); border: 3px solid var(--line); border-radius: 22px 6px 22px 6px; box-shadow: 4px 4px 0 var(--line); font: 800 0.9375rem/1.15 var(--text);
+  animation: vg5-placa 300ms var(--ease-out) both; animation-delay: calc(var(--i) * 60ms); }
+.vg5-lletra { display: grid; place-items: center; width: 28px; aspect-ratio: 1; border: 2.5px solid var(--line); border-radius: 50%; background: var(--pink); color: var(--white); font: 400 0.875rem/1 var(--display); }
+.vg5-opt:not(:disabled):active { translate: 2px 2px; box-shadow: 2px 2px 0 var(--line); }
+@media (hover: hover) and (pointer: fine) { .vg5-opt:not(:disabled):hover { background: var(--pale); } }
+.vg5-opt:disabled { background: #E3E7F2; color: rgb(28 33 71 / 0.5); box-shadow: 2px 2px 0 rgb(28 33 71 / 0.4); text-decoration: line-through; cursor: default; }
+.vg5-opt:disabled .vg5-lletra { background: #9AA2C4; }
+/* A crossed-out plate gets the quiz show's cross. */
+.vg5-opt:disabled::after { content: "✕"; position: absolute; right: 8px; top: 50%; translate: 0 -50%; font: 400 1.5rem/1 var(--display); color: var(--pink); text-shadow: 1px 1px 0 var(--line); text-decoration: none; }
+.v-g5 .vg5-opt.vg5-be { background: var(--yellow); animation: vg5-be 420ms cubic-bezier(.3, 1.6, .5, 1); }
+.vg5-wait { min-height: 1.3em; font-weight: 800; font-size: 0.9375rem; text-align: center; color: #D6266F; }
+
+/* The final: the clues she won (behind a button on a narrow screen), then the field. */
+.vg5-pistes { display: none; }
+.vg5-et { font: 800 0.75rem/1.2 var(--text); letter-spacing: 0.06em; text-transform: uppercase; color: #4A5080; margin-bottom: 4px; }
+.vg5-recap { columns: 2; column-gap: 14px; font-size: 0.8125rem; font-weight: 600; line-height: 1.25; }
+.vg5-recap li { break-inside: avoid; position: relative; padding-left: 14px; margin-bottom: 5px; }
+.vg5-recap li::before { content: ""; position: absolute; left: 0; top: 0.35em; width: 7px; height: 7px; border: 1.5px solid var(--line); border-radius: 50%; background: var(--pink); }
+.v-g5 .btn.vg5-recap-btn { min-height: 40px; padding: 0.45rem 1rem; font-size: 0.875rem; box-shadow: 3px 3px 0 var(--line); }
+.vg5-form { display: grid; gap: 6px; }
+.vg5-cap { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; }
+.vg5-form label { font: 800 0.8125rem/1.2 var(--text); letter-spacing: 0.06em; text-transform: uppercase; color: #4A5080; }
+.vg5-fila { display: flex; gap: 8px; }
+.v-g5 .vg5-fila input { flex: 1; min-width: 0; width: 0; min-height: 48px; padding: 0.4rem 0.75rem; border: 3px solid var(--line); border-radius: 10px; background: var(--white); color: var(--line);
+  font: 700 1.0625rem/1.2 var(--text); text-transform: none; letter-spacing: 0.01em; text-align: left; }
+.v-g5 .vg5-fila .btn { flex: none; padding-inline: 1.1rem; }
+.v-g5 input:disabled, .v-g5 .vg5-fila .btn:disabled { opacity: 0.6; }
+
+@media (min-width: 70rem) {
+  .vg5-pistes { display: block; }
+  .vg5-recap-btn { display: none; }
+  .vg5-panel { position: relative; min-height: 256px; padding: 10px 12px; }
+  /* The plates sit in the middle of the tall desk; the countdown takes the band under them, so an empty line weighs nothing. */
+  .vg5-wait { position: absolute; inset: auto 0 16px; }
+  .vg5-opt { min-height: 72px; font-size: 1.0625rem; }
+}
+
+@keyframes vg5-gira { to { transform: rotate(360deg); } }
+@keyframes vg5-escombra { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+@keyframes vg5-parpella { 50% { fill: #FFFFFF; } }
+@keyframes vg5-respira { to { transform: scale(1.06, 0.94); } }
+@keyframes vg5-zzz { 0% { opacity: 0; transform: translate(0, 4px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -6px); } }
+@keyframes vg5-tercer { from { transform: translateX(-30%); opacity: 0; } }
+@keyframes vg5-placa { from { transform: scale(0.9); opacity: 0; } }
+@keyframes vg5-be { 50% { transform: scale(1.06); } }
+@keyframes vg5-segell { from { transform: scale(1.8); opacity: 0; } }
+@keyframes vg5-entra { from { opacity: 0; } }
+@keyframes vg5-tremola { 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+@keyframes vg5-cau { from { transform: translateY(0) rotate(0); } to { transform: translateY(260px) rotate(var(--r)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .v-g5 *, .v-g5 *::before, .v-g5 *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}

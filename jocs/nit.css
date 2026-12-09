@@ -1,0 +1,160 @@
+/* Day 23, the night. Everything hangs from .j-nit; the tokens, .vn and .btn come from anime.css. */
+.j-nit { display: grid; gap: 10px; width: min(100%, 36rem); margin-inline: auto; font-family: var(--text); color: var(--line); text-align: left; }
+.j-nit kbd { display: inline-grid; place-items: center; min-width: 1.35em; height: 1.35em; padding: 0 0.25em; border: 2px solid var(--line); border-radius: 4px; background: var(--white); color: var(--line); font: 800 0.75rem/1 var(--text); text-shadow: none; }
+
+/* The stage: the bedroom at night, with the hard cel shadow and a chip saying what Adrià is up to. */
+.nit-stage { position: relative; aspect-ratio: 360 / 200; border: 3px solid var(--line); border-radius: 8px; overflow: hidden; background: #141D5C; box-shadow: 5px 5px 0 var(--line); }
+.nit-svg { display: block; width: 100%; height: 100%; }
+.nit-xip { position: absolute; top: 8px; left: 8px; margin: 0; padding: 2px 10px; border: 2px solid var(--line); border-radius: 12px; background: var(--white); font: 800 0.8125rem/1.3 var(--text); box-shadow: 2px 2px 0 var(--line); }
+.nit-xip:empty { display: none; }
+.j-nit[data-adria="ronca"] .nit-xip, .j-nit[data-fase="2"][data-adria="esquena"] .nit-xip { background: var(--yellow); }
+.j-nit[data-adria="mou"] .nit-xip, .j-nit[data-adria="remou"] .nit-xip, .j-nit[data-adria="cara"] .nit-xip, .j-nit[data-adria="parpella"] .nit-xip { background: #FFC2DD; }
+.j-nit[data-adria="ull"] .nit-xip, .j-nit[data-adria="enfadat"] .nit-xip { background: var(--pink); color: var(--white); }
+.nit-carta { position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; justify-items: center; gap: 4px; padding: 12px; text-align: center; color: var(--white);
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgb(20 18 70 / 0.92) 0 6deg, rgb(60 40 150 / 0.92) 6deg 12deg); animation: nit-entra 300ms ease-out; }
+.nit-carta-n { margin: 0; font: 800 0.875rem/1.2 var(--text); letter-spacing: 0.08em; text-transform: uppercase; color: var(--yellow); }
+.nit-carta-t { margin: 0 0 8px; font: 400 clamp(1.25rem, 5vw, 1.75rem)/1.1 var(--display); text-wrap: balance;
+  text-shadow: 2px 0 var(--line), -2px 0 var(--line), 0 2px var(--line), 0 -2px var(--line), 4px 4px 0 var(--pink); }
+
+/* The talk box, compact. The face is a visual-novel portrait: it sticks out --vn-sobre above the box's top edge (12px: padding and border), into the gap under the stage,
+   so the box keeps its height. */
+.j-nit .vn { grid-template-columns: var(--vn-cara) 1fr; gap: 10px; margin: max(6px, calc(var(--vn-sobre) - 10px)) 0 0; padding: 9px 12px 9px 9px; min-height: 84px; }
+.j-nit .vn-face { width: var(--vn-cara); align-self: start; margin-top: calc(-12px - var(--vn-sobre)); background: var(--sky-c); overflow: hidden; }
+.j-nit .vn-face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.j-nit .vn-name { left: calc(var(--vn-cara) + 18px); font-size: 13px; }
+.j-nit .vn-text { font-size: 15px; line-height: 1.3; }
+
+/* The panel holds each phase's controls, at one height so the game does not resize between phases. */
+.nit-panel { display: grid; align-content: center; gap: 10px; min-height: 164px; padding: 10px 12px 12px; background: var(--white); border: 3px solid var(--line); border-radius: 8px; box-shadow: 5px 5px 0 var(--sky-b); }
+.nit-hud p { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 4px; font: 800 0.875rem/1.2 var(--text); }
+.nit-barra { height: 14px; border: 3px solid var(--line); border-radius: 9px; overflow: hidden; background: #E7EEFF; }
+.nit-barra i { display: block; width: 0; height: 100%; background: repeating-linear-gradient(-60deg, #F2A65A 0 8px, #FFC98A 8px 16px); border-right: 3px solid var(--line); }
+
+/* Phase 1: one big button, held down. */
+.nit-estira { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 14px; border: 3px solid var(--line); border-radius: 14px; background: var(--pink); color: var(--white); cursor: pointer;
+  font: 400 1.375rem/1 var(--display); box-shadow: 4px 4px 0 var(--line); touch-action: none; -webkit-touch-callout: none;
+  text-shadow: 2px 0 var(--line), -2px 0 var(--line), 0 2px var(--line), 0 -2px var(--line); }
+.nit-estira small { font: 800 0.75rem/1.1 var(--text); text-shadow: none; color: var(--line); background: var(--white); padding: 3px 8px; border: 2px solid var(--line); border-radius: 10px; }
+.nit-estira.nit-prem { translate: 3px 3px; box-shadow: 1px 1px 0 var(--line); }
+.nit-estira.nit-toca { background: var(--yellow); color: var(--white); }
+.nit-estira:disabled { opacity: 0.5; cursor: default; }
+
+/* Phase 2: her phone upright with a feed of short videos, what is playing beside it, and below that the three ways to hide its light. */
+.nit-tel { display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto; gap: 8px 12px; }
+.nit-pantalla { grid-row: span 2; position: relative; width: 80px; height: 136px; /* a 72x128 screen, 9:16, inside the bezel */ border: 4px solid var(--line); border-radius: 12px; overflow: hidden; background: #000; box-shadow: 3px 3px 0 var(--pink); }
+/* The clips stand in a column and the column slides one screen per clip. */
+.nit-cinta { display: grid; grid-auto-rows: 100%; height: 100%; transition: transform 280ms cubic-bezier(.2, .8, .3, 1), filter 200ms; }
+.nit-clip { display: block; width: 100%; height: 100%; }
+.nit-clip:not(.nit-ara) *, .nit-tel[data-llum="2"] .nit-clip * { animation-play-state: paused; }
+.nit-prog { position: absolute; inset: auto 0 0; height: 3px; background: rgb(28 33 71 / 0.35); transition: filter 200ms; }
+.nit-prog b { display: block; width: 0; height: 100%; background: var(--pink); }
+.nit-tel[data-llum="1"] :is(.nit-cinta, .nit-prog) { filter: brightness(0.5); }
+.nit-tel[data-llum="2"] :is(.nit-cinta, .nit-prog) { filter: brightness(0.15); }
+.nit-pausa { position: absolute; inset: 0; display: none; place-items: center; }
+.nit-pausa::before { content: ""; width: 14px; height: 18px; border-inline: 5px solid #FFF3B8; }
+.nit-tel[data-llum="2"] .nit-pausa { display: grid; }
+.nit-acabat .nit-pausa { display: none; }
+.nit-info { align-self: center; display: grid; gap: 3px; min-width: 0; }
+.nit-info p { display: flex; align-items: center; gap: 6px; margin: 0; }
+.nit-n { padding: 1px 7px; border-radius: 9px; background: var(--line); color: var(--white); font: 800 0.75rem/1.3 var(--text); font-variant-numeric: tabular-nums; }
+.nit-qui { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 800 0.875rem/1.2 var(--text); }
+.nit-info .nit-titol { display: block; font: 600 0.875rem/1.25 var(--text); }
+.nit-llums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.nit-llums button { position: relative; display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 48px; padding: 4px; border: 2.5px solid var(--line); border-radius: 10px; background: var(--white); color: var(--line);
+  font: 800 0.8125rem/1.1 var(--text); cursor: pointer; box-shadow: 3px 3px 0 var(--line); }
+.nit-llums svg { width: 18px; height: 18px; }
+.nit-llums kbd { position: absolute; top: 4px; left: 4px; font-size: 0.625rem; }
+.nit-llums button[aria-pressed="true"] { background: var(--pink); color: var(--white); translate: 2px 2px; box-shadow: 1px 1px 0 var(--line); }
+.nit-llums button.nit-toca:not([aria-pressed="true"]) { background: var(--yellow); animation: nit-crida 500ms ease-in-out infinite alternate; }
+.nit-llums button:disabled { opacity: 0.5; cursor: default; }
+.nit-fi { justify-self: center; }
+
+/* ---------- the scene's states ---------- */
+/* Scoped to the game, so the keepsake card (drawn from the same pieces) keeps its Zs and snot bubble. */
+.j-nit :is(.nit-a2, .nit-mobil, .nit-cova, .nit-cova-llum, .nit-glow, .nit-ex, .nit-zzz, .nit-caputxa, .nit-vena, .nit-gota, .nit-moc, .nit-boca-ronca,
+.nit-c-esforc, .nit-c-feli, .nit-c-riu, .nit-ull-obert) { display: none; }
+.j-nit[data-fase="2"] .nit-a1 { display: none; }
+.j-nit[data-fase="2"] .nit-a2, .j-nit[data-fase="2"] .nit-mobil, .j-nit[data-fase="2"] .nit-glow { display: inline; }
+.nit-fosc { opacity: 0.22; transition: opacity 600ms; }
+.j-nit[data-fase="2"] .nit-fosc, .j-nit[data-fase="fi"] .nit-fosc { opacity: 0.58; }
+
+/* Adrià: snoring shows the open mouth, the snot bubble and the Zs; when it is about to stop, the bubble trembles and blushes. */
+.j-nit[data-adria="ronca"] .nit-boca-ronca, .j-nit[data-adria="ronca"] .nit-moc, .j-nit[data-adria="ronca"] .nit-zzz { display: inline; }
+.j-nit[data-adria="ronca"] .nit-boca-calla { display: none; }
+.j-nit[data-adria="mou"] .nit-gota, .j-nit[data-adria="enfadat"] .nit-vena { display: inline; }
+.j-nit[data-adria="ull"] .nit-ex, .j-nit[data-adria="enfadat"] .nit-ex, .j-nit[data-adria="ull"] .nit-ull-obert, .j-nit[data-adria="enfadat"] .nit-ull-obert { display: inline; }
+.j-nit[data-adria="ull"] .nit-ull-tancat, .j-nit[data-adria="enfadat"] .nit-ull-tancat { display: none; }
+.nit-moc { transform-box: fill-box; transform-origin: 0% 50%; animation: nit-moc 1.1s ease-in-out infinite alternate; }
+.nit-tremola .nit-moc { animation: nit-tremola 110ms linear infinite alternate; }
+.nit-tremola .nit-moc circle { fill: #FFC2DD; }
+.nit-zzz text { opacity: 0; animation: nit-z 1.6s ease-out infinite; }
+.nit-a1, .nit-a2, .nit-c, .nit-pijama { transform-box: fill-box; transform-origin: center; }
+.j-nit[data-adria="mou"] .nit-a1, .j-nit[data-adria="remou"] .nit-a2 { animation: nit-remou 160ms ease-in-out infinite alternate; }
+.nit-estirada .nit-a1 { animation: nit-sacseja 300ms ease-out; }
+.nit-fred .nit-pijama, .nit-fred .nit-a1 { animation: nit-brr 90ms linear infinite alternate; }
+
+/* The blanket shrinks towards Clara as she wins it, jiggles while she pulls, and snaps back when he takes it. */
+.nit-manta { transform-box: view-box; transform-origin: 308px 150px; transition: transform 90ms linear; }
+.nit-estirada .nit-manta { transition: transform 380ms cubic-bezier(.3, 1.6, .5, 1); }
+.nit-tira .nit-mantes { animation: nit-tira 140ms ease-in-out infinite alternate; }
+
+/* Clara's faces: cross when cold, straining when she pulls, happy in her hamster hood, smiling at her phone. */
+.nit-tira .nit-c-ulls { display: none; }
+.nit-tira .nit-c-esforc { display: inline; }
+.nit-tira .nit-c { transform: translateX(2px) rotate(5deg); }
+.nit-burrito .nit-c-ulls, .nit-burrito .nit-c-celles, .nit-burrito .nit-c-boca { display: none; }
+.nit-burrito .nit-c-feli, .nit-burrito .nit-c-riu, .nit-burrito .nit-caputxa { display: inline; }
+.j-nit[data-fase="2"] .nit-c-celles, .j-nit[data-fase="2"] .nit-c-boca { display: none; }
+.j-nit[data-fase="2"] .nit-c-riu, .j-nit[data-fase="2"] .nit-caputxa, .j-nit[data-fase="fi"] .nit-caputxa { display: inline; }
+
+/* Phase 2: he turns over (a flip of his head), his eyelid trembles, the eye opens with a "!". */
+.nit-gir { transform-box: fill-box; transform-origin: center; transform: scaleX(-1); transition: transform 320ms cubic-bezier(.4, 0, .2, 1); }
+.j-nit[data-mira="1"] .nit-gir { transform: none; }
+.j-nit[data-adria="parpella"] .nit-ull-tancat { animation: nit-parpella 140ms steps(2) infinite; }
+.nit-ex { transform-box: fill-box; transform-origin: center; animation: nit-pop 300ms cubic-bezier(.3, 1.6, .5, 1); }
+/* The phone's light: full reaches Adrià's pillow, dimmed stays around Clara, under the blanket she is a glowing hamster mound. */
+.nit-glow { transform-box: fill-box; transform-origin: center; transition: transform 250ms, opacity 250ms; }
+.j-nit[data-llum="1"] .nit-glow { transform: scale(0.42); opacity: 0.7; }
+.j-nit[data-llum="1"] .nit-pant { fill: #8FB5F0; }
+.j-nit[data-fase="2"][data-llum="2"] .nit-c, .j-nit[data-fase="2"][data-llum="2"] .nit-mobil, .j-nit[data-fase="2"][data-llum="2"] .nit-glow { display: none; }
+.j-nit[data-fase="2"][data-llum="2"] .nit-cova, .j-nit[data-fase="2"][data-llum="2"] .nit-cova-llum { display: inline; }
+.nit-cova-llum { animation: nit-cova 1.2s ease-in-out infinite alternate; }
+.nit-estel { transform-box: fill-box; transform-origin: center; animation: nit-estel 2.4s ease-in-out infinite alternate; }
+/* The clips' loops: the egg breathes, the devil-bunny sways and wags its tail, the puppy flaps its ears, the pink bunny hops. */
+.nit-rovell { transform-box: fill-box; transform-origin: 50% 100%; animation: nit-respira 1.8s ease-in-out infinite alternate; }
+.nit-balla, .nit-cua, .nit-vola, .nit-orella-e, .nit-orella-d, .nit-nuvols, .nit-salta { transform-box: fill-box; }
+.nit-balla { transform-origin: 50% 100%; animation: nit-balla 600ms ease-in-out infinite alternate; }
+.nit-cua { transform-origin: 0% 100%; animation: nit-cua 300ms ease-in-out infinite alternate; }
+.nit-vola { animation: nit-vola 900ms ease-in-out infinite alternate; }
+.nit-orella-e { transform-origin: 100% 30%; animation: nit-ala-e 260ms ease-in-out infinite alternate; }
+.nit-orella-d { transform-origin: 0% 30%; animation: nit-ala-d 260ms ease-in-out infinite alternate; }
+.nit-nuvols { animation: nit-nuvols 1.6s ease-in-out infinite alternate; }
+.nit-salta { transform-origin: 50% 100%; animation: nit-salta 700ms cubic-bezier(.3, 0, .5, 1) infinite alternate; }
+
+@keyframes nit-entra { from { opacity: 0; transform: scale(0.94); } }
+@keyframes nit-moc { from { transform: scale(0.35); } to { transform: scale(1.1); } }
+@keyframes nit-tremola { from { transform: scale(1.15) translateX(-0.6px); } to { transform: scale(1.25) translateX(0.6px); } }
+@keyframes nit-z { 0% { opacity: 0; transform: translate(-4px, 6px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -8px); } }
+@keyframes nit-remou { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes nit-sacseja { 30% { transform: translateY(-4px) rotate(-6deg); } }
+@keyframes nit-brr { from { transform: translateX(-1px); } to { transform: translateX(1px); } }
+@keyframes nit-tira { to { transform: translateX(2.5px); } }
+@keyframes nit-parpella { 50% { transform: translateY(-1.4px); } }
+@keyframes nit-pop { from { transform: scale(0.2); } }
+@keyframes nit-crida { to { transform: scale(1.05); } }
+@keyframes nit-cova { from { opacity: 0.25; } to { opacity: 0.65; } }
+@keyframes nit-estel { to { opacity: 0.35; transform: scale(0.6); } }
+@keyframes nit-respira { to { transform: scale(1.05, 0.93); } }
+@keyframes nit-balla { from { transform: rotate(-4deg); } to { transform: rotate(4deg) translateY(-2px); } }
+@keyframes nit-cua { from { transform: rotate(-12deg); } to { transform: rotate(10deg); } }
+@keyframes nit-vola { to { transform: translateY(-6px); } }
+@keyframes nit-ala-e { from { transform: rotate(10deg); } to { transform: rotate(-16deg); } }
+@keyframes nit-ala-d { from { transform: rotate(-10deg); } to { transform: rotate(16deg); } }
+@keyframes nit-nuvols { to { transform: translateY(10px); } }
+@keyframes nit-salta { from { transform: translateY(0) scale(1.04, 0.96); } to { transform: translateY(-7px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .j-nit *, .j-nit *::before { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  .nit-zzz text { animation: none; opacity: 1; }
+  .nit-moc, .nit-tremola .nit-moc { animation: none; }
+}

@@ -1,0 +1,113 @@
+/* Day 21, divendres. Everything hangs from .j-divendres; the tokens, .vn and .btn come from anime.css. */
+.j-divendres { display: grid; gap: 8px; width: min(100%, 34rem); margin-inline: auto; font-family: var(--text); color: var(--line); text-align: left; }
+.j-divendres kbd { display: inline-grid; place-items: center; min-width: 1.35em; height: 1.35em; padding: 0 0.2em; border: 2px solid var(--line); border-radius: 4px; background: var(--white); color: var(--line); font: 800 0.75rem/1 var(--text); }
+
+/* The stage: the kitchen wall, a TV screen with the hard cel shadow. */
+.dv-stage { position: relative; aspect-ratio: 360 / 200; border: 3px solid var(--line); border-radius: 8px; overflow: hidden; box-shadow: 5px 5px 0 var(--line);
+  background-color: #EAF4FF; background-image: linear-gradient(#C9D9F5 2px, transparent 2px), linear-gradient(90deg, #C9D9F5 2px, transparent 2px); background-size: 26px 26px; }
+.dv-svg { display: block; width: 100%; height: 100%; }
+.dv-carta { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 4px; padding: 12px; text-align: center; color: var(--white);
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgb(28 33 71 / 0.9) 0 6deg, rgb(13 71 217 / 0.9) 6deg 12deg); animation: dv-entra 300ms ease-out; }
+.dv-carta-n { font: 800 0.875rem/1.2 var(--text); letter-spacing: 0.08em; text-transform: uppercase; color: var(--yellow); }
+.dv-carta-t { margin-bottom: 8px; font: 400 clamp(1.25rem, 5vw, 1.75rem)/1.1 var(--display); text-wrap: balance;
+  text-shadow: 2px 0 var(--line), -2px 0 var(--line), 0 2px var(--line), 0 -2px var(--line), 4px 4px 0 var(--pink); }
+.dv-avis { position: absolute; inset: 30% 0 auto; z-index: 2; text-align: center; font: 400 clamp(1.1rem, 4.6vw, 1.5rem)/1 var(--display); color: var(--yellow);
+  text-shadow: 2px 0 var(--line), -2px 0 var(--line), 0 2px var(--line), 0 -2px var(--line), 3px 3px 0 var(--line); animation: dv-entra 250ms ease-out; pointer-events: none; }
+
+/* The talk box, compact. The face is the shared size (anime.css) and sticks out above the box like a visual-novel portrait. */
+.j-divendres .vn { grid-template-columns: var(--vn-cara) 1fr; gap: 10px; margin: 8px 0 0; padding: 8px 12px 8px 9px; min-height: 72px; }
+.j-divendres .vn-face { width: var(--vn-cara); align-self: end; margin-top: calc(-1 * (var(--vn-sobre) + 11px)); background: var(--sky-c); overflow: hidden; }
+.j-divendres .vn-face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.j-divendres .vn-name { left: calc(var(--vn-cara) + 19px); font-size: 13px; }
+.j-divendres .vn-text { font-size: 15px; line-height: 1.3; }
+
+/* The panel under the talk box: one height for every phase, so the game does not resize between them. */
+.dv-panel { display: grid; align-content: center; gap: 6px; min-height: 112px; padding: 8px 12px 10px; background: var(--white); border: 3px solid var(--line); border-radius: 8px; box-shadow: 5px 5px 0 var(--sky-b); }
+.dv-et { font: 800 0.75rem/1.2 var(--text); letter-spacing: 0.06em; text-transform: uppercase; color: #4A5080; }
+.dv-hud p { margin-bottom: 4px; font: 800 0.875rem/1.2 var(--text); }
+.dv-barra { height: 14px; border: 3px solid var(--line); border-radius: 9px; overflow: hidden; background: #E7EEFF; }
+.dv-barra i { display: block; width: 100%; height: 100%; background: repeating-linear-gradient(-60deg, var(--sky-b) 0 8px, #6CC8FF 8px 16px); border-right: 3px solid var(--line); transition: width 100ms linear; }
+.dv-afamat .dv-barra i { background: repeating-linear-gradient(-60deg, var(--pink) 0 8px, #FF8FBF 8px 16px); }
+.dv-afamat .dv-barra { animation: dv-pols 500ms ease-in-out infinite alternate; }
+
+/* Phase 1: nine doors. A door swings open to the left; Bruce's stands ajar, with his eyes in the gap. */
+.dv-cuina { position: absolute; inset: 0; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: 7px; padding: 8px 11px 11px 8px; }
+.dv-porta { position: relative; overflow: hidden; padding: 0; border: 2.5px solid var(--line); border-radius: 6px; background: #26305E; box-shadow: 3px 3px 0 var(--line); color: var(--line); font: inherit; cursor: pointer; }
+.dv-porta:active { translate: 1px 1px; box-shadow: 2px 2px 0 var(--line); }
+.dv-dins { position: absolute; inset: 2px 2px 2px 10%; display: grid; place-items: center; }
+.dv-dins svg { width: 100%; height: 100%; }
+.dv-bo .dv-dins { opacity: 0.4; }
+.dv-ulls { position: absolute; inset: 0 0 0 auto; width: 38%; display: flex; align-items: center; justify-content: center; gap: 5px; background: #15172B; opacity: 0; transition: opacity 120ms; }
+.dv-ulls i { width: 8px; height: 10px; border-radius: 50%; background: #F2E64A; box-shadow: 0 0 6px #F2E64A; animation: dv-parpella 2.4s infinite; }
+.dv-bruce .dv-ulls { opacity: 1; }
+.dv-fulla { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 3px; background: var(--white); transform-origin: left center; transition: transform 260ms cubic-bezier(.3, 1.3, .5, 1); }
+.dv-porta:nth-child(n+4) .dv-fulla { background: var(--pale); }
+.dv-porta:nth-child(n+7) .dv-fulla { background: #FFD6E8; }
+.dv-fulla b { font: 800 clamp(0.6875rem, 2.9vw, 0.875rem)/1 var(--text); }
+.dv-fulla kbd { font-size: 0.625rem; }
+/* The handle. */
+.dv-fulla::after { content: ""; position: absolute; top: 50%; right: 6px; width: 5px; height: 36%; translate: 0 -50%; border: 2px solid var(--line); border-radius: 3px; background: var(--yellow); }
+.dv-oberta .dv-fulla { transform: scaleX(0.07); }
+.dv-bruce .dv-fulla { transform: scaleX(0.62); }
+/* The label keeps its shape on the ajar door (1 / 0.62). */
+.dv-fulla b, .dv-fulla kbd { transition: scale 260ms cubic-bezier(.3, 1.3, .5, 1); }
+.dv-bruce .dv-fulla b, .dv-bruce .dv-fulla kbd { scale: 1.61 1; }
+.j-divendres[data-nivell="2"] .dv-bruce { outline: 4px solid var(--yellow); outline-offset: 1px; }
+.dv-salt { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; pointer-events: none; animation: dv-salt 1000ms cubic-bezier(.2, 1.4, .4, 1) both; }
+.dv-salt svg { width: 42%; filter: drop-shadow(4px 4px 0 var(--line)); }
+.dv-salt b { position: absolute; top: 10%; right: 14%; rotate: 10deg; font: 400 clamp(1.2rem, 5vw, 1.8rem)/1 var(--display); color: var(--yellow);
+  text-shadow: 2px 0 var(--line), -2px 0 var(--line), 0 2px var(--line), 0 -2px var(--line), 3px 3px 0 var(--line); }
+
+/* The basket: what dinner needs, grey until found. */
+.dv-cistella { display: grid; gap: 4px; }
+.dv-cistella ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; list-style: none; margin: 0; padding: 0; }
+.dv-cistella li { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 36px; padding: 2px 6px 2px 2px; border: 2px dashed #8A90A6; border-radius: 8px; color: #8A90A6; font: 800 0.8125rem/1.1 var(--text); }
+.dv-cistella svg { flex: none; width: 36px; height: 27px; filter: grayscale(1); opacity: 0.35; }
+.dv-cistella li.dv-tinc { border: 2px solid var(--line); background: #FFF3C4; color: var(--line); box-shadow: 2px 2px 0 var(--line); animation: dv-entra 260ms cubic-bezier(.2, 1.5, .4, 1); }
+.dv-cistella li.dv-tinc svg { filter: none; opacity: 1; }
+
+/* Phase 2: the layers on the plate, and the two buttons. */
+.dv-capes { display: grid; gap: 4px; }
+.dv-capes ol { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; list-style: none; margin: 0; padding: 0; }
+.dv-capes li { padding: 4px 2px; border: 2px dashed #8A90A6; border-radius: 20px; color: #8A90A6; text-align: center; font: 800 0.75rem/1.2 var(--text); }
+.dv-capes li.dv-tinc { border-style: solid; border-color: var(--line); background: #FFF3C4; color: var(--line); }
+.dv-botons { display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px; }
+.j-divendres .dv-botons .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0.6rem 0.7rem; font-size: 1rem; }
+.j-divendres .dv-botons .btn:disabled { opacity: 0.5; cursor: default; }
+.j-divendres .dv-botons .dv-xt.dv-toca { background: var(--yellow); }
+.j-divendres:not([data-nivell="2"]) .dv-guia { display: none; }
+.dv-plof { transform-box: fill-box; transform-origin: center bottom; animation: dv-plof 240ms ease-out; }
+.dv-cua { transform-box: fill-box; transform-origin: left bottom; animation: dv-cua 700ms ease-in-out infinite alternate; }
+.dv-gat { transform-box: fill-box; transform-origin: center; }
+.dv-fuig .dv-gat { transform: scaleX(-1); }
+.dv-excl { opacity: 0; transform-box: fill-box; transform-origin: center bottom; }
+.dv-prop .dv-excl { opacity: 1; animation: dv-pols 300ms ease-in-out infinite alternate; }
+
+/* Phase 3: the reels, and the menu board they fill. */
+.dv-rodes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.dv-roda { display: grid; align-content: space-between; justify-items: center; gap: 4px; min-height: 92px; padding: 6px 6px 7px; border: 2.5px solid var(--line); border-radius: 10px; background: var(--white); box-shadow: 3px 3px 0 var(--line); color: var(--line); font: inherit; text-align: center; cursor: pointer; }
+.dv-roda b { font: 800 0.8125rem/1.15 var(--text); text-wrap: balance; }
+.dv-roda:active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--line); }
+.dv-para { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 4px; border: 2px solid var(--line); border-radius: 20px; background: var(--pink); color: var(--white); font: 800 0.75rem/1 var(--text); }
+.dv-roda.dv-quieta { background: #FFF3C4; cursor: default; }
+.dv-roda.dv-quieta .dv-para { visibility: hidden; }
+.dv-menu { position: absolute; top: 5%; right: 4%; width: 60%; padding: 5px 10px 7px; text-align: center; background: #26305E; color: var(--white); border: 3px solid var(--line); border-radius: 6px; box-shadow: 4px 4px 0 var(--line); }
+.dv-menu .dv-et { color: var(--yellow); font-size: 0.6875rem; }
+.dv-nom { font: 400 clamp(0.9rem, 3.9vw, 1.3rem)/1.15 var(--display); text-wrap: balance; }
+.dv-conte { margin-top: 2px; font: italic 700 0.8125rem/1.2 var(--text); color: var(--pale); }
+.dv-servit .dv-menu { animation: dv-entra 360ms cubic-bezier(.2, 1.5, .4, 1); border-color: var(--yellow); }
+.dv-fi { justify-self: center; }
+
+@keyframes dv-entra { from { opacity: 0; transform: scale(0.92); } }
+@keyframes dv-pols { to { transform: scale(1.06); } }
+@keyframes dv-parpella { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.1); } }
+@keyframes dv-salt { 0% { opacity: 0; transform: scale(0.2) translateY(30%); } 18% { opacity: 1; transform: scale(1.12); } 75% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.04); } }
+@keyframes dv-plof { 40% { transform: scale(1.12, 0.7); } }
+@keyframes dv-cua { to { transform: rotate(14deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .j-divendres *, .j-divendres *::before, .j-divendres *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  .dv-salt { animation: none; }
+  /* The keepsake card in the album reuses Bruce's tail, outside .j-divendres. */
+  .dv-cua { animation: none !important; }
+}

@@ -1,0 +1,79 @@
+/* The 24th's tag of 12:00, Effy: her mirror in Bristol, at night. Everything hangs from .v-g9; the tokens and .vn come from anime.css. */
+
+/* While her mirror is up, the sky behind the page is night too. */
+body.anime:has(.v-g9) #scene { background: linear-gradient(#070B2E, #1A1F66 55%, #4A3A9A); }
+body.anime:has(.v-g9) #scene::after { filter: brightness(0.5) sepia(1) hue-rotate(200deg) saturate(1.6); }
+
+.v-g9 { display: grid; gap: 10px; width: min(100%, 34rem); margin-inline: auto; color: var(--line); font-family: var(--text); text-align: left; }
+
+/* The mirror: a white dressing-room frame with a row of bulbs top and bottom, and the hard cel shadow. */
+.vg9-mirall { position: relative; padding: 13px 10px; background: var(--white); border: 3px solid var(--line); border-radius: 10px; box-shadow: 6px 6px 0 var(--pink); }
+.vg9-mirall::before, .vg9-mirall::after { content: ""; position: absolute; left: 14px; right: 14px; height: 10px; background: radial-gradient(circle, var(--yellow) 0 3px, var(--line) 3.4px 4.6px, transparent 5px) 0 0 / 24px 10px space no-repeat; }
+.vg9-mirall::before { top: 1px; }
+.vg9-mirall::after { bottom: 1px; }
+/* On the bottom-right corner: the bottom-left one is where Effy's face sticks out of her box. */
+.vg9-adhesiu { position: absolute; right: -12px; bottom: -14px; z-index: 2; width: 40px; rotate: 14deg; }
+
+/* The glass reflects the night: stars, the moon, a lit balloon, and Bristol along the bottom. */
+.vg9-vidre { position: relative; overflow: hidden; border: 3px solid var(--line); border-radius: 6px;
+  background: radial-gradient(circle, #FFF3B8 0 1px, transparent 1.6px) 7px 9px / 61px 47px, radial-gradient(circle, #FFFFFF 0 0.8px, transparent 1.4px) 31px 23px / 43px 37px, linear-gradient(#0B1240, #262C86 62%, #6A4DB0); }
+.vg9-bristol { position: absolute; left: 0; bottom: 0; display: block; width: 100%; height: auto; }
+.vg9-lluna { position: absolute; right: 3%; top: 4px; width: clamp(20px, 6%, 32px); }
+.vg9-globus { position: absolute; left: 3%; top: 4px; width: clamp(20px, 6%, 32px); animation: vg9-sura 4s ease-in-out infinite alternate; }
+.vg9-brill { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 0 58%, rgb(255 255 255 / 0.08) 58% 66%, transparent 66% 70%, rgb(255 255 255 / 0.06) 70% 73%, transparent 73%); }
+
+/* The line, in lipstick, with room at the sides for the moon and the balloon. The holes are the vowels she left out; each vowel writes in the colour of its lipstick. */
+.vg9-frase { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.3em 0.5em; padding: 14px clamp(30px, 9%, 46px) 16%; rotate: -2deg; font: 400 clamp(1.45rem, 6.6vw, 2.15rem)/1 var(--display); color: var(--pink); }
+.vg9-paraula { display: inline-flex; align-items: center; gap: 0.05em; }
+.vg9-lletra, .vg9-forat { text-shadow: 2px 2px 0 var(--line); }
+.vg9-forat { position: relative; display: inline-grid; place-items: center; width: 1.15em; height: 1.4em; min-width: 30px; min-height: 40px; padding: 0; border: 2.5px dashed rgb(255 255 255 / 0.6); border-radius: 7px; background: rgb(255 255 255 / 0.1); color: var(--c, var(--pink)); font: inherit; cursor: pointer; }
+.vg9-forat:not(:empty) { border-style: solid; border-color: transparent; background: rgb(255 255 255 / 0.07); }
+/* A bigger tap target than the hole itself, for a thumb fixing one vowel. */
+.vg9-forat::after { content: ""; position: absolute; inset: -4px; }
+.vg9-forat.vg9-cur { border: 3px solid var(--yellow); background: rgb(255 210 63 / 0.22); box-shadow: 0 0 0 2px var(--line); animation: vg9-cursor 800ms ease-in-out infinite alternate; }
+.vg9-forat.vg9-escrit { animation: vg9-escriu 260ms cubic-bezier(.2, 1.5, .4, 1); }
+.vg9-forat.vg9-mal { animation: vg9-mal 460ms ease-out; }
+
+/* Right: the line glows and Effy leaves a kiss on the glass. */
+.vg9-peto { position: absolute; right: 5%; bottom: 20%; z-index: 2; width: clamp(48px, 15%, 74px); rotate: -14deg; opacity: 0; transform: scale(0.3); pointer-events: none; }
+.v-g9[data-estat="guanya"] .vg9-peto { opacity: 1; transform: none; transition: opacity 120ms ease 350ms, transform 320ms cubic-bezier(.2, 1.6, .4, 1) 350ms; }
+.v-g9[data-estat="guanya"] .vg9-frase { animation: vg9-brilla 1s ease-out both; }
+
+/* Hammering the keys: Effy fills the mirror, angry, over anime speed lines. */
+.vg9-enfado { position: absolute; inset: 0; z-index: 3; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 12px; padding: 12px 14px;
+  background: repeating-conic-gradient(from 0deg at 22% 50%, #1C2147 0 5deg, #FF4F9A 5deg 7deg, #1C2147 7deg 12deg); animation: vg9-pop 240ms cubic-bezier(.2, 1.4, .4, 1); }
+.vg9-enfado[hidden] { display: none; }
+.vg9-enfado-cara { width: clamp(84px, 24vw, 128px); aspect-ratio: 1; overflow: hidden; border: 3px solid var(--line); border-radius: 8px; outline: 3px solid var(--white); box-shadow: 6px 6px 0 var(--pink); rotate: -4deg; }
+.vg9-enfado-cara svg { display: block; width: 100%; height: 100%; }
+.vg9-enfado p { padding: 8px 12px; background: var(--white); color: var(--line); border: 3px solid var(--line); border-radius: 4px 14px 4px 14px; box-shadow: 4px 4px 0 var(--line); font: 700 0.9375rem/1.3 var(--text); }
+.vg9-enfado b { font: 400 1.5rem/1 var(--display); color: #E8337F; font-variant-numeric: tabular-nums; }
+.v-g9[data-estat="enfadada"] .vg9-mirall { animation: vg9-tremola 110ms linear 3; }
+
+/* Effy's box, compact like the other games'. The face (sized in anime.css) is a portrait on the box's bottom that may stick out above its top edge. */
+.v-g9 .vn { grid-template-columns: var(--vn-cara) 1fr; gap: 10px; margin-top: 6px; padding: 9px 12px 9px 9px; min-height: 80px; }
+.v-g9 .vn-face { width: var(--vn-cara); align-self: end; margin-top: calc(-12px - var(--vn-sobre)); background: #3B2E7E; }
+.v-g9 .vn-face svg, .v-g9 .vn-face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.v-g9 .vn-name { left: calc(var(--vn-cara) + 18px); font-size: 13px; }
+.v-g9 .vn-text { font-size: 15px; line-height: 1.3; }
+
+/* Five lipsticks, one per vowel: the bullet in its shade, the letter on a gold tube. */
+.vg9-pintes { display: grid; grid-template-columns: repeat(5, minmax(0, 4.75rem)); justify-content: center; gap: clamp(8px, 3vw, 16px); }
+.vg9-pinta { display: grid; grid-template-rows: 24px 40px; justify-items: center; padding: 0; border: 0; background: none; color: var(--line); cursor: pointer; }
+.vg9-pinta svg { display: block; height: 26px; width: auto; margin-bottom: -2px; overflow: visible; }
+.vg9-pinta .vg9-bala { fill: var(--c); }
+.vg9-pinta b { position: relative; display: grid; place-items: center; width: 100%; height: 100%; border: 2.5px solid var(--line); border-radius: 6px 6px 9px 9px; background: linear-gradient(90deg, #FFE79A 0 18%, var(--yellow) 18% 70%, #E9B21F 70%); box-shadow: 3px 3px 0 var(--line); font: 400 1.4rem/1 var(--display); }
+.vg9-pinta:active, .vg9-pinta.vg9-premut { translate: 2px 2px; }
+.vg9-pinta:active b, .vg9-pinta.vg9-premut b { box-shadow: 1px 1px 0 var(--line); }
+
+@keyframes vg9-sura { to { transform: translateY(-5px); } }
+@keyframes vg9-cursor { to { background: rgb(255 210 63 / 0.45); } }
+@keyframes vg9-escriu { from { transform: scale(0.4) rotate(-14deg); } }
+@keyframes vg9-mal { 0% { background: rgb(255 79 154 / 0.7); border-color: var(--pink); } 20% { translate: -4px 0; } 45% { translate: 4px 0; } 70% { translate: -2px 0; } 100% { translate: 0; } }
+@keyframes vg9-brilla { 40% { scale: 1.05; filter: drop-shadow(0 0 7px #FFD23F); } }
+@keyframes vg9-pop { from { opacity: 0; transform: scale(1.12); } }
+@keyframes vg9-tremola { 25% { translate: -4px 0; } 75% { translate: 4px 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .v-g9, .v-g9 * { animation: none !important; }
+  .v-g9[data-estat="guanya"] .vg9-peto { transition: none; }
+}

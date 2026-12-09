@@ -1,0 +1,109 @@
+/* The 24th's tag of 17:00, the radio: an old transistor radio in TV-anime cel. Everything hangs from .v-g10; the tokens, .vn and .face come from anime.css.
+   data-estat on the root follows the signal: soroll (static), prop (something comes through), sona (tuned), guanya (both found). */
+.v-g10 { display: grid; gap: 10px; width: min(100%, 31rem); margin-inline: auto; color: var(--line); font-family: var(--text); text-align: left; }
+
+/* ---------- the radio ---------- */
+.vg10-dalt { position: relative; z-index: 1; display: block; width: 100%; height: auto; margin-bottom: -3px; overflow: visible; }
+.vg10-cos { position: relative; display: grid; gap: 8px; padding: 9px 10px 10px; background: var(--pink); border: 3px solid var(--line); border-radius: 22px 22px 14px 14px; box-shadow: inset 0 4px 0 rgb(255 255 255 / 0.3), 6px 6px 0 var(--line); }
+
+/* The dial: a cream window that glows yellow when a station comes in. */
+.vg10-dial { padding: 3px 6px 1px; background: #FFF3C4; border: 3px solid var(--line); border-radius: 10px; box-shadow: inset 0 -5px 0 rgb(255 210 63 / 0.45); transition: background-color 200ms ease-out; }
+.vg10-escala { display: block; width: 100%; height: auto; }
+.v-g10:is([data-estat="sona"], [data-estat="guanya"]) .vg10-dial { background: #FFE27A; }
+.vg10-marca { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.vg10-marca.vg10-si { opacity: 1; animation: vg10-pop 380ms cubic-bezier(.2, 1.6, .4, 1); }
+
+.vg10-baix { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+
+/* The speaker, with the static around it or the notes coming out. */
+.vg10-altaveu { position: relative; width: clamp(80px, 22vw, 118px); }
+.vg10-altaveu-svg { display: block; width: 100%; }
+.vg10-cono { transform-box: fill-box; transform-origin: center; }
+.vg10-estatica { position: absolute; inset: -10%; width: 120%; pointer-events: none; opacity: 0; transition: opacity 150ms; }
+.vg10-tocada[data-estat="soroll"] .vg10-estatica { opacity: 1; animation: vg10-xiu 180ms steps(2) infinite; }
+.vg10-tocada[data-estat="prop"] .vg10-estatica { opacity: 0.45; animation: vg10-xiu 240ms steps(2) infinite; }
+.vg10-tocada[data-estat="soroll"] .vg10-cono { animation: vg10-tremola 120ms steps(2) infinite; }
+.v-g10:is([data-estat="sona"], [data-estat="guanya"]) .vg10-cono { animation: vg10-bum 420ms ease-in-out infinite alternate; }
+.vg10-notes i { position: absolute; top: 18%; opacity: 0; font: 400 1.35rem/1 var(--display); font-style: normal; color: var(--white); pointer-events: none;
+  text-shadow: 2px 0 var(--line), -2px 0 var(--line), 0 2px var(--line), 0 -2px var(--line), 2px 2px 0 var(--line); }
+.vg10-notes i:nth-child(1) { left: 2%; }
+.vg10-notes i:nth-child(2) { left: 40%; animation-delay: 0.45s !important; color: var(--yellow); }
+.vg10-notes i:nth-child(3) { left: 76%; animation-delay: 0.9s !important; }
+.v-g10:is([data-estat="sona"], [data-estat="guanya"]) .vg10-notes i { animation: vg10-nota 1.35s ease-out infinite; }
+.v-g10[data-estat="prop"] .vg10-notes i:nth-child(2) { animation: vg10-nota 2s ease-out infinite; }
+
+/* The middle: the frequency on a navy display, and the signal bars under it. */
+.vg10-mig { display: grid; justify-items: center; gap: 8px; }
+.vg10-freq { display: flex; align-items: baseline; justify-content: center; gap: 0.3em; width: 100%; max-width: 9.5rem; padding: 7px 6px 6px; background: #20285E; color: #FFE680; border: 3px solid var(--line); border-radius: 10px; box-shadow: inset 0 0 0 2px #3A4688; }
+.vg10-freq b { font: 400 clamp(1.35rem, 6vw, 1.7rem)/1 var(--display); font-weight: 400; font-variant-numeric: tabular-nums; }
+.vg10-freq small { font: 800 0.75rem/1 var(--text); color: var(--white); }
+.vg10-senyal { display: flex; align-items: flex-end; gap: 4px; height: 30px; padding: 4px 8px; background: var(--white); border: 3px solid var(--line); border-radius: 8px; }
+.vg10-senyal i { width: 8px; background: #D7E6FF; border: 2px solid var(--line); border-radius: 2px; transition: background-color 120ms; }
+.vg10-senyal i:nth-child(1) { height: 25%; }
+.vg10-senyal i:nth-child(2) { height: 43%; }
+.vg10-senyal i:nth-child(3) { height: 62%; }
+.vg10-senyal i:nth-child(4) { height: 81%; }
+.vg10-senyal i:nth-child(5) { height: 100%; }
+.vg10-senyal i.vg10-on { background: var(--yellow); }
+.v-g10:is([data-estat="sona"], [data-estat="guanya"]) .vg10-senyal i.vg10-on { background: #5BE3A8; }
+
+/* The knob: drag in circles. Its hard shadow stays put while the wheel turns. */
+.vg10-roda { position: relative; width: clamp(96px, 26vw, 130px); aspect-ratio: 1; border-radius: 50%; touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; }
+.vg10-roda:active { cursor: grabbing; }
+.vg10-roda::before { content: ""; position: absolute; inset: 10%; border-radius: 50%; background: var(--line); translate: 4px 4px; }
+.vg10-pom { position: absolute; inset: 9%; display: block; }
+.vg10-pom svg { display: block; width: 100%; }
+.vg10-fletxa { position: absolute; inset: 0; width: 100%; pointer-events: none; transition: opacity 400ms ease-out; }
+.vg10-tocada .vg10-fletxa { opacity: 0; }
+.v-g10:not(.vg10-tocada) .vg10-fletxa { animation: vg10-gira 1.6s ease-in-out infinite alternate; }
+
+/* On the lid: the antenna's waves show a station; the yolk sleeps through the static, opens an eye, then bops along. */
+.vg10-ones { opacity: 0; transition: opacity 150ms; }
+.v-g10:is([data-estat="sona"], [data-estat="guanya"]) .vg10-ones { opacity: 1; animation: vg10-ona 700ms ease-in-out infinite alternate; }
+.vg10-rovell { transform-box: fill-box; transform-origin: 50% 100%; }
+.vg10-u1, .vg10-u2 { display: none; }
+.v-g10[data-estat="prop"] .vg10-u0 { display: none; }
+.v-g10[data-estat="prop"] .vg10-u1 { display: inline; }
+.v-g10:is([data-estat="sona"], [data-estat="guanya"]) :is(.vg10-u0, .vg10-z) { display: none; }
+.v-g10:is([data-estat="sona"], [data-estat="guanya"]) .vg10-u2 { display: inline; }
+.v-g10:is([data-estat="sona"], [data-estat="guanya"]) .vg10-rovell { animation: vg10-balla 420ms ease-in-out infinite alternate; }
+.v-g10[data-estat="prop"] .vg10-z { display: none; }
+.vg10-z { animation: vg10-dorm 1.8s ease-in-out infinite alternate; }
+.v-g10[data-estat="guanya"] .vg10-radio { animation: vg10-salt 520ms cubic-bezier(.3, 1.6, .5, 1); }
+
+/* ---------- the two stations ---------- */
+.vg10-llista { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 2px 0 0; }
+.vg10-em { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; gap: 0 8px; padding: 6px 10px; background: var(--white); border: 3px solid var(--line); border-radius: 10px; box-shadow: 4px 4px 0 var(--line); transition: background-color 200ms; }
+.vg10-cinta { grid-row: 1 / 3; width: 34px; }
+.vg10-em b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 800; font-size: 0.9375rem; line-height: 1.2; }
+.vg10-em small { font-weight: 700; font-size: 0.8125rem; line-height: 1.2; color: #4A5080; }
+.vg10-bobina { transform-box: fill-box; transform-origin: center; }
+.vg10-em.vg10-sona .vg10-bobina { animation: vg10-roda 900ms linear infinite; }
+.vg10-em.vg10-trobada { background: var(--yellow); }
+.vg10-em.vg10-trobada small { color: var(--line); }
+/* Found: a round stamp on the corner, like the won seal on the calendar. */
+.vg10-em::after { content: "✓"; content: "✓" / ""; position: absolute; top: -10px; right: -8px; display: grid; place-items: center; width: 26px; aspect-ratio: 1; background: #5BE3A8; color: var(--line); border: 2.5px solid var(--line); border-radius: 50%; box-shadow: 2px 2px 0 var(--line); font: 800 0.9rem/1 system-ui, sans-serif; rotate: 12deg; scale: 0; }
+.vg10-em.vg10-trobada::after { scale: 1; transition: scale 320ms cubic-bezier(.2, 1.6, .4, 1); }
+
+/* ---------- the talk box, compact ---------- */
+/* Adrià's face (sized in anime.css) is a portrait on the box's bottom that may stick out above its top edge, into the gap under the cards. */
+.v-g10 .vn { grid-template-columns: var(--vn-cara) 1fr; gap: 10px; margin-top: max(4px, calc(var(--vn-sobre) - 10px)); padding: 8px 12px 8px 9px; min-height: 70px; }
+.v-g10 .vn-face { width: var(--vn-cara); align-self: end; margin-top: calc(-11px - var(--vn-sobre)); }
+.v-g10 .vn-name { left: calc(var(--vn-cara) + 18px); font-size: 13px; }
+.v-g10 .vn-text { font-size: 15px; line-height: 1.3; }
+
+@keyframes vg10-xiu { 50% { transform: translate(1px, -1px) scale(1.04); } }
+@keyframes vg10-tremola { 50% { transform: translate(0.6px, -0.4px); } }
+@keyframes vg10-bum { to { transform: scale(1.06); } }
+@keyframes vg10-nota { 0% { opacity: 0; transform: translateY(8px) scale(0.8); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34px) rotate(-12deg); } }
+@keyframes vg10-gira { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+@keyframes vg10-ona { to { opacity: 0.35; } }
+@keyframes vg10-balla { from { transform: rotate(-6deg) scaleY(0.94); } to { transform: rotate(6deg) scaleY(1.04); } }
+@keyframes vg10-dorm { to { transform: translateY(-2px); opacity: 0.6; } }
+@keyframes vg10-salt { 40% { transform: translateY(-10px) rotate(-1.5deg); } }
+@keyframes vg10-pop { from { transform: scale(0.2); } }
+@keyframes vg10-roda { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .v-g10 *, .v-g10 { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}

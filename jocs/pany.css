@@ -1,0 +1,107 @@
+/* Day 19, Pany i forrellat. Everything hangs from .j-pany; the tokens, .vn and .btn come from anime.css. */
+.j-pany { display: grid; gap: 10px; width: min(100%, 36rem); margin-inline: auto; font-family: var(--text); color: var(--line); text-align: left; }
+.j-pany kbd { display: inline-grid; place-items: center; min-width: 1.35em; height: 1.35em; padding: 0 0.3em; border: 2px solid var(--line); border-radius: 4px; background: var(--white); color: var(--line); font: 800 0.75rem/1 var(--text); }
+
+/* The stage: a TV screen of the scene, with the hard cel shadow. */
+.pan-stage { position: relative; aspect-ratio: 2 / 1; border: 3px solid var(--line); border-radius: 8px; overflow: hidden; background: #FFE3F0; box-shadow: 5px 5px 0 var(--line); }
+.pan-svg { display: block; width: 100%; height: 100%; }
+.pan-carta { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; padding: 12px; text-align: center; color: var(--white);
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgb(28 33 71 / 0.9) 0 6deg, rgb(214 38 111 / 0.9) 6deg 12deg); animation: pan-entra 300ms ease-out; }
+.pan-carta-n { font: 800 0.875rem/1.2 var(--text); letter-spacing: 0.08em; text-transform: uppercase; color: var(--yellow); }
+.pan-carta-t { margin-bottom: 8px; font: 400 clamp(1.25rem, 5vw, 1.75rem)/1.1 var(--display); text-wrap: balance;
+  text-shadow: 2px 0 var(--line), -2px 0 var(--line), 0 2px var(--line), 0 -2px var(--line), 4px 4px 0 var(--sky-b); }
+.pan-avis { position: absolute; inset: auto 0 40%; text-align: center; font: 400 clamp(1.1rem, 4.6vw, 1.5rem)/1 var(--display); color: var(--yellow);
+  text-shadow: 2px 0 var(--line), -2px 0 var(--line), 0 2px var(--line), 0 -2px var(--line), 3px 3px 0 var(--line); animation: pan-entra 250ms ease-out; pointer-events: none; }
+
+/* The talk box, compact: the badge is Clara's, Paula's or Adrià's. The face is the shared size and sticks out above the box like
+   a visual-novel portrait (12px: the box's top padding and border); the box's margin keeps it 7px under the stage, clear of its 5px shadow. */
+.j-pany .vn { grid-template-columns: var(--vn-cara) 1fr; gap: 10px; margin: calc(var(--vn-sobre) - 3px) 0 0; padding: 9px 12px 9px 9px; min-height: 84px; }
+.j-pany .vn-face { width: var(--vn-cara); align-self: start; margin-top: calc(-12px - var(--vn-sobre)); background: var(--sky-c); overflow: hidden; }
+.j-pany .vn-face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.j-pany .vn-name { left: calc(var(--vn-cara) + 19px); font-size: 13px; }
+.j-pany .vn-text { font-size: 15px; line-height: 1.3; }
+.j-pany .vn-text:empty::after { display: none; }
+
+/* The panel: the pieces with their screws, and the one button to hold. */
+.pan-panel { display: grid; align-content: center; gap: 10px; padding: 10px 12px 12px; background: var(--white); border: 3px solid var(--line); border-radius: 8px; box-shadow: 5px 5px 0 var(--sky-b); }
+.pan-peces { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.pan-peca { display: flex; align-items: center; gap: 8px; padding: 5px 10px; border: 2px solid var(--line); border-radius: 20px; background: #EAF4FF; font: 800 0.8125rem/1.2 var(--text); transition: background-color 200ms; }
+.pan-peca.pan-feta { background: var(--yellow); }
+.pan-punts { display: flex; gap: 4px; }
+.pan-punts i { position: relative; width: 16px; height: 16px; border: 2px solid var(--line); border-radius: 50%; background: conic-gradient(var(--pink) calc(var(--p, 0) * 1turn), var(--white) 0); }
+.pan-punts i.pan-ok { background: #E7E9F2; }
+/* A screw that is in shows its slot. */
+.pan-punts i.pan-ok::after { content: ""; position: absolute; left: 2px; right: 2px; top: 50%; height: 2px; margin-top: -1px; background: var(--line); rotate: -35deg; }
+.pan-boto { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 60px; padding: 8px 14px; border: 3px solid var(--line); border-radius: 14px; background: var(--pink); color: var(--line);
+  font: 800 1.0625rem/1.1 var(--text); box-shadow: 4px 4px 0 var(--line); cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: background-color 120ms, color 120ms; }
+.pan-boto svg { flex: none; width: 30px; height: 30px; }
+.pan-boto:disabled { opacity: 0.5; cursor: default; }
+.pan-premut .pan-boto { translate: 3px 3px; box-shadow: 1px 1px 0 var(--line); background: #FF79B4; }
+.j-pany[data-paula="mira"] .pan-boto, .j-pany[data-paula="enxampa"] .pan-boto { background: var(--line); color: var(--white); }
+.j-pany[data-paula="mira"] .pan-boto kbd, .j-pany[data-paula="enxampa"] .pan-boto kbd { border-color: var(--white); }
+.j-pany[data-nivell="2"][data-paula="atura"] .pan-boto { background: var(--yellow); }
+
+/* The pieces: a ghost until it is their turn, then solid; done, the padlock snaps on, the bolt slides, the chain goes taut. */
+.pan-p { transition: opacity 200ms; }
+.pan-p[data-estat="0"] { opacity: 0.3; }
+.pan-p[data-estat="0"] .pan-cos { stroke-dasharray: 3 2; }
+.pan-tanca { opacity: 0; transform-box: fill-box; transform-origin: 50% 0; }
+.pan-p[data-estat="2"] .pan-tanca { opacity: 1; animation: pan-pop 320ms cubic-bezier(.3, 1.6, .5, 1); }
+.pan-barra { transition: transform 300ms cubic-bezier(.3, 1.5, .5, 1); }
+.pan-p[data-estat="2"] .pan-barra { transform: translateX(-12px); }
+.pan-tibant, .pan-p[data-estat="2"] .pan-solta { display: none; }
+.pan-p[data-estat="2"] .pan-tibant { display: inline; }
+.pan-vola.pan-salta { animation: pan-salta 520ms ease-out forwards; }
+.pan-tv { transform-box: view-box; transform-origin: 0 0; }
+.pan-premut .pan-tv { animation: pan-gira 150ms ease-in-out infinite alternate; }
+
+/* The corridor: Paula's music, her handle, her door, and her. */
+.pan-notes text { opacity: 0; }
+.pan-musica .pan-notes text { animation: pan-nota 1.3s ease-out infinite; }
+.pan-pom { transform-box: view-box; transform-origin: 304px 96.5px; transition: transform 150ms; }
+.j-pany[data-paula="atura"] .pan-pom { transform: rotate(-35deg); animation: pan-pom 260ms ease-in-out infinite alternate; }
+.pan-portap { transform-box: view-box; transform-origin: 258px 94px; transition: transform 220ms ease-out; }
+.pan-paula, .pan-bafarada, .pan-ull { opacity: 0; transition: opacity 150ms; }
+.pan-bafarada, .pan-ull { transform-box: fill-box; transform-origin: 50% 80%; }
+.pan-x { display: none; }
+.j-pany:is([data-paula="mira"], [data-paula="enxampa"]) :is(.pan-paula, .pan-bafarada, .pan-ull) { opacity: 1; }
+.j-pany:is([data-paula="mira"], [data-paula="enxampa"]) :is(.pan-bafarada, .pan-ull) { animation: pan-pop 220ms cubic-bezier(.3, 1.6, .5, 1); }
+.j-pany:is([data-paula="mira"], [data-paula="enxampa"]) .pan-portap { transform: scaleX(0.28); }
+/* The sure sign: her handle turns and her door opens a lit crack. */
+.pan-escletxa { opacity: 0; transition: opacity 150ms; }
+.j-pany:is([data-paula="atura"], [data-paula="mira"], [data-paula="enxampa"]) .pan-escletxa { opacity: 1; }
+.j-pany[data-paula="atura"] .pan-portap { transform: scaleX(0.8); }
+.j-pany[data-paula="enxampa"] .pan-x { display: inline; }
+.j-pany[data-paula="enxampa"] .pan-q { display: none; }
+
+/* The room: her shadow under the door walks in, stops or walks on; her eye at the keyhole. */
+.pan-ombra { opacity: 0; transform: translateX(-150px); }
+.j-pany[data-paula="remena"] .pan-ombra { opacity: 1; transform: translateX(-34px); transition: transform 750ms linear; }
+.j-pany:is([data-paula="atura"], [data-paula="mira"], [data-paula="enxampa"]) .pan-ombra { opacity: 1; transform: none; transition: transform 300ms ease-out; }
+.j-pany[data-paula="passa"] .pan-ombra { opacity: 1; transform: translateX(150px); transition: transform 750ms linear; }
+.j-pany[data-paula="marxa"] .pan-ombra { opacity: 1; transform: translateX(-150px); transition: transform 700ms linear; }
+.j-pany:is([data-paula="remena"], [data-paula="passa"], [data-paula="marxa"]) .pan-peu { animation: pan-pas 170ms ease-in-out infinite alternate; }
+.pan-nina { animation: pan-mira 1.1s ease-in-out infinite alternate; }
+.j-pany[data-paula="enxampa"] .pan-nina { animation: none; }
+.pan-pomd { transform-box: view-box; transform-origin: 134px 92px; }
+.pan-sacseja .pan-pomd { animation: pan-pomd 150ms ease-in-out infinite alternate; }
+.pan-sacseja .pan-portad { animation: pan-tremola 90ms linear infinite alternate; }
+
+@keyframes pan-entra { from { opacity: 0; transform: scale(0.94); } }
+@keyframes pan-pop { from { transform: scale(0.5); } }
+@keyframes pan-salta { to { transform: translate(6px, -18px); opacity: 0; } }
+@keyframes pan-gira { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+@keyframes pan-nota { 0% { opacity: 0; transform: translateY(6px); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
+@keyframes pan-pom { from { transform: rotate(0); } to { transform: rotate(-35deg); } }
+@keyframes pan-pas { to { transform: translateY(-1.6px); } }
+@keyframes pan-mira { from { transform: translateX(-4px); } to { transform: translateX(4px); } }
+@keyframes pan-pomd { to { transform: rotate(30deg); } }
+@keyframes pan-tremola { to { transform: translateX(1.2px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .j-pany *, .j-pany *::before { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  /* Still, so the music shows as notes standing over her door. */
+  .pan-musica .pan-notes text { opacity: 1; }
+  /* Without the walk, coming and stopped must read apart: coming waits at the left edge of the light. */
+  .j-pany[data-paula="remena"] .pan-ombra { transform: translateX(-52px); }
+}

@@ -1,0 +1,235 @@
+/* Day 13, Andorra. Everything hangs from .j-andorra; the tokens, .vn and .btn come from anime.css. */
+.j-andorra { display: grid; gap: 8px; width: min(100%, 36rem); margin-inline: auto; font-family: var(--text); color: var(--line); text-align: left; }
+.j-andorra kbd { display: inline-grid; place-items: center; min-width: 1.35em; height: 1.35em; padding: 0 0.2em; border: 2px solid var(--line); border-radius: 4px; background: var(--white); color: var(--line); font: 800 0.75rem/1 var(--text); }
+
+/* The stage: a TV screen of the scene, with the hard cel shadow. The scenes are drawn 360 x 170; a little sky and road is cropped. */
+.and-stage { position: relative; aspect-ratio: 360 / 150; border: 3px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--sky-b); box-shadow: 5px 5px 0 var(--line); }
+.and-svg { display: block; width: 100%; height: 100%; }
+.and-carta { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; padding: 12px; text-align: center; color: var(--white);
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgb(28 33 71 / 0.9) 0 6deg, rgb(13 71 217 / 0.9) 6deg 12deg); animation: and-entra 300ms ease-out; }
+.and-carta-n { font: 800 0.875rem/1.2 var(--text); letter-spacing: 0.08em; text-transform: uppercase; color: var(--yellow); }
+.and-carta-t { margin-bottom: 8px; font: 400 clamp(1.25rem, 5vw, 1.75rem)/1.1 var(--display); text-wrap: balance;
+  text-shadow: 2px 0 var(--line), -2px 0 var(--line), 0 2px var(--line), 0 -2px var(--line), 4px 4px 0 var(--pink); }
+.and-avis { position: absolute; inset: auto 0 38%; text-align: center; font: 400 clamp(1.1rem, 4.6vw, 1.5rem)/1 var(--display); color: var(--yellow);
+  text-shadow: 2px 0 var(--line), -2px 0 var(--line), 0 2px var(--line), 0 -2px var(--line), 3px 3px 0 var(--line); animation: and-entra 250ms ease-out; pointer-events: none; }
+
+/* The talk box, compact. The face is a visual-novel portrait: it stands on the box's floor and sticks out above its top edge,
+   over the stage's bottom-left corner, where nothing needs reading. The thin padding keeps the box as tall as with the old 52px face. */
+.j-andorra .vn { grid-template-columns: var(--vn-cara) 1fr; gap: 10px; margin: 6px 0 0; padding: 5px 12px 5px 9px; min-height: 76px; }
+.j-andorra .vn-face { width: var(--vn-cara); align-self: end; margin-top: calc(-1 * var(--vn-sobre)); background: var(--sky-c); overflow: hidden; }
+.j-andorra .vn-face img, .and-xat-cara img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.j-andorra .vn-name { left: calc(var(--vn-cara) + 18px); font-size: 13px; }
+.j-andorra .vn-text { font-size: 15px; line-height: 1.3; }
+.j-andorra .vn-text:empty::after { display: none; }
+
+/* The panel under the talk box holds each phase's controls. */
+/* One height for every phase, so the game does not resize between them. */
+.and-panel { display: grid; align-content: start; gap: 8px; min-height: 280px; padding: 8px 12px 10px; background: var(--white); border: 3px solid var(--line); border-radius: 8px; box-shadow: 5px 5px 0 var(--sky-b); }
+.j-andorra[data-fase="2"] .and-panel { align-content: space-evenly; }
+/* Label, bar and figure on one row. */
+.and-hud { display: flex; align-items: center; gap: 8px; font: 800 0.875rem/1.2 var(--text); }
+.and-hud p { display: contents; }
+.and-hud .and-barra { flex: 1; order: 1; }
+.and-km { order: 2; }
+.and-barra { height: 14px; border: 3px solid var(--line); border-radius: 9px; overflow: hidden; background: #E7EEFF; }
+.and-barra i { display: block; width: 0; height: 100%; background: repeating-linear-gradient(-60deg, var(--sky-b) 0 8px, #6CC8FF 8px 16px); border-right: 3px solid var(--line); transition: width 100ms linear; }
+.and-et { font: 800 0.75rem/1.2 var(--text); letter-spacing: 0.06em; text-transform: uppercase; color: #4A5080; }
+
+/* Phase 1: the car's phone. In a tunnel it has no signal: the queue dims and says so. */
+.and-mobil { position: relative; display: grid; gap: 6px; }
+.and-mobil[data-sense] .and-cua { opacity: 0.45; }
+.and-mobil[data-sense]::after { content: attr(data-sense); position: absolute; left: 50%; bottom: 46px; translate: -50% 0; padding: 6px 14px; border: 2.5px solid var(--line); border-radius: 20px;
+  background: var(--line); color: var(--white); font: 800 0.875rem/1.2 var(--text); white-space: nowrap; box-shadow: 3px 3px 0 var(--pink); }
+.and-song[aria-disabled] { cursor: default; }
+.and-ara { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 6px 10px; border: 2px solid var(--line); border-radius: 8px; background: #EAF4FF; }
+.and-ara .and-et { grid-column: 1 / -1; }
+.and-tit { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 800; }
+.and-art { font-size: 0.8125rem; font-weight: 600; color: #4A5080; align-self: center; }
+.and-ara .and-prog { grid-column: 1 / -1; height: 10px; border-width: 2px; }
+.and-ara.and-father { background: #FFE3F0; }
+.and-cua { display: grid; gap: 5px; list-style: none; padding: 0; margin: 0; }
+.and-song { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; align-items: center; gap: 0 8px; width: 100%; min-height: 42px; padding: 3px 8px; text-align: left;
+  border: 2px solid var(--line); border-radius: 8px; background: var(--white); color: var(--line); font: inherit; cursor: pointer; box-shadow: 3px 3px 0 var(--line); }
+.and-song kbd { grid-row: 1 / 3; }
+.and-song b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.9375rem; line-height: 1.2; }
+.and-song span { grid-column: 2; font-size: 0.75rem; font-weight: 600; color: #4A5080; line-height: 1.1; }
+.and-song em { grid-row: 1 / 3; grid-column: 3; padding: 4px 10px; border: 2px solid var(--line); border-radius: 20px; background: var(--pink); color: var(--white); font: 800 0.75rem/1 var(--text); font-style: normal; }
+.and-song:not([aria-disabled]):active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--line); }
+.and-song.and-nou { animation: and-cola 420ms cubic-bezier(.2, 1.4, .4, 1); }
+.j-andorra[data-nivell="2"] .and-song.and-father { background: var(--yellow); }
+
+/* Phase 2: the coin machine. */
+.and-caixer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.and-caixer p { display: grid; gap: 2px; padding: 6px 10px; border: 2px solid var(--line); border-radius: 8px; background: #EAF4FF; font: 800 0.75rem/1.2 var(--text); text-transform: uppercase; letter-spacing: 0.05em; color: #4A5080; }
+.and-caixer b { font: 400 1.375rem/1.1 var(--display); color: var(--line); text-transform: none; letter-spacing: 0; }
+.and-import b { color: #D6266F; }
+.and-monedes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.and-moneda { position: relative; display: grid; place-items: center; aspect-ratio: 1; min-height: 44px; padding: 0; border: 2.5px solid var(--line); border-radius: 50%; cursor: pointer;
+  font: 800 clamp(0.6875rem, 2.8vw, 0.875rem)/1 var(--text); color: var(--line); box-shadow: 3px 3px 0 var(--line); background: radial-gradient(circle at 35% 30%, #FFF3B8, #F2C94C 55%, #D9A520); }
+.and-moneda kbd { position: absolute; top: -6px; right: -6px; font-size: 0.625rem; min-width: 1.4em; height: 1.4em; }
+.and-m200 { background: radial-gradient(circle, #FFE07A 0 40%, var(--line) 40% 43%, #E3E7F2 43%); }
+.and-m100 { background: radial-gradient(circle, #E3E7F2 0 40%, var(--line) 40% 43%, #FFD23F 43%); }
+.and-m5 { background: radial-gradient(circle at 35% 30%, #F8C9A0, #C8763A 60%, #A35A26); color: var(--white); text-shadow: 0 1px 0 var(--line); }
+.and-moneda:disabled, .and-retorna:disabled, .and-dirs button:disabled { opacity: 0.45; cursor: default; }
+.and-moneda:not(:disabled):active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--line); }
+.and-moneda.and-toca { outline: 4px solid var(--yellow); outline-offset: 2px; animation: and-pols 700ms ease-in-out infinite alternate; }
+.and-retorna { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 12px; border: 2px solid var(--line); border-radius: 20px; background: var(--white); color: var(--line); font: 800 0.8125rem/1 var(--text); cursor: pointer; }
+
+/* Phase 3: Polete's chat and the three ways. */
+.and-xat { display: grid; gap: 6px; }
+.and-xat-cap { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; }
+.and-xat-cara { flex: none; width: 30px; height: 30px; border: 2px solid var(--line); border-radius: 50%; overflow: hidden; background: var(--sky-c); }
+.and-escriu { font-size: 0.75rem; font-weight: 600; font-style: italic; color: #4A5080; }
+.and-hora { margin-left: auto; padding: 2px 8px; border: 2px solid var(--line); border-radius: 12px; background: var(--yellow); font: 800 0.75rem/1.3 var(--text); white-space: nowrap; }
+/* A fixed height, like a chat: old bubbles scroll off the top instead of growing the game. */
+.and-bombolles { display: grid; align-content: end; gap: 5px; height: 160px; overflow: hidden; list-style: none; padding: 0; margin: 0; }
+.and-bombolles li { justify-self: start; max-width: 92%; padding: 6px 10px; border: 2px solid var(--line); border-radius: 4px 12px 12px 12px; background: #EAF4FF; font-size: 0.875rem; font-weight: 600; line-height: 1.3; animation: and-entra 220ms ease-out; }
+.and-bombolles li:last-child { background: var(--white); box-shadow: 3px 3px 0 var(--sky-b); }
+.and-dirs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.and-dirs button { display: grid; justify-items: center; gap: 2px; min-height: 52px; padding: 6px 4px; border: 2.5px solid var(--line); border-radius: 10px; background: var(--white); color: var(--line); font: 800 0.8125rem/1 var(--text); cursor: pointer; box-shadow: 3px 3px 0 var(--line); }
+.and-dirs button b { font-size: 1.25rem; line-height: 1; }
+.and-dirs button:not(:disabled):active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--line); }
+.and-dirs button.and-toca { background: var(--yellow); }
+.and-fi { justify-self: center; }
+
+/* Moving: the far range drifts, the near one rushes, the road dashes run and the wheels turn. */
+.and-lluny, .and-prop { animation: and-pla 40s linear infinite; animation-play-state: paused; }
+.and-prop { animation-duration: 11s; }
+.and-nuvols { animation: and-nuvol 60s linear infinite alternate; }
+.and-ratlla { stroke-dasharray: 16 14; animation: and-ratlla 500ms linear infinite; animation-play-state: paused; }
+.and-roda { animation: and-roda 400ms linear infinite; animation-play-state: paused; }
+.and-mou .and-lluny, .and-mou .and-prop, .and-mou .and-ratlla, .and-mou .and-roda { animation-play-state: running; }
+.and-mou .and-cotxe { animation: and-bot 260ms ease-in-out infinite alternate; }
+.and-notes text { opacity: 0; }
+.and-mou[data-fase="1"] .and-notes text { animation: and-nota 1.35s ease-out infinite; }
+
+/* Phase 1 on the road: signs pass the car, a tunnel swallows it, a speed camera flashes, a curve sways the view. */
+.and-pal { animation: and-pal linear forwards; }
+.and-portal { animation: and-portal linear forwards; }
+/* Out of the tunnel the mountain slides on past the car, quicker, before it goes. */
+.and-portal.and-surt { animation: and-surt 400ms ease-in forwards; }
+.and-fosca { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity 250ms ease-out; background: linear-gradient(#0B0F2A, var(--line) 70%, #2A2F55); }
+.and-fosca::before { content: ""; position: absolute; inset: 16% 0 auto; height: 6px; background: repeating-linear-gradient(90deg, #FFB547 0 26px, transparent 26px 70px); animation: and-llums 260ms linear infinite; }
+.and-dins .and-fosca { opacity: 0.86; }
+.and-flaix { position: absolute; inset: 0; background: var(--white); pointer-events: none; animation: and-flaix 450ms ease-out forwards; }
+.j-andorra.and-frena .and-cotxe { transform-box: fill-box; transform-origin: right bottom; animation: and-frena 500ms ease-out; }
+.and-svg > g { transform-box: view-box; transform-origin: 180px 85px; }
+.and-corba .and-svg > g { animation: and-corba 1.2s ease-in-out; }
+
+/* The toll: the camera closes in on the toilet door, the old man waddles out with his flies, our faces; then the barrier lifts and the car goes. */
+/* Close enough to fill the screen with the old man, not so close that his top fly and stink lines leave it. */
+.and-zoom { transform-box: view-box; transform-origin: 60px 110px; transition: transform 500ms cubic-bezier(.2, .8, .3, 1); }
+.and-acosta .and-zoom { transform: scale(1.6); }
+.and-porta { transform-box: fill-box; transform-origin: left center; transition: transform 300ms ease-out; }
+.and-avi { opacity: 0; }
+.and-avi-surt .and-porta, .and-avi-fet .and-porta { transform: scaleX(0.15); }
+.and-avi-surt .and-avi { animation: and-avi 3.4s ease-in-out forwards; }
+.and-avi-surt .and-avi-cos { transform-box: fill-box; transform-origin: center bottom; animation: and-ranqueja 340ms ease-in-out 10 alternate; }
+.j-andorra.and-avi-fet .and-avi { animation: none; opacity: 1; transform: translate(40px, 0); }
+.j-andorra.and-avi-fet .and-avi-cos { animation: none; }
+.and-pudor path { animation: and-pudor 900ms ease-in-out infinite alternate; }
+.and-mosca { transform-box: fill-box; transform-origin: center; animation: and-roda 800ms linear infinite; }
+.and-mosca:nth-of-type(2) { animation-direction: reverse; animation-duration: 1.1s; }
+/* Adrià's reaction, cut in over the scene like an anime close-up: speed lines, his badge, a drop of sweat. */
+.and-reac { position: absolute; top: 5%; right: 5%; width: 29%; aspect-ratio: 1; border: 3px solid var(--line); border-radius: 6px; rotate: -4deg; box-shadow: 4px 4px 0 var(--line);
+  background: repeating-conic-gradient(from 0deg at 50% 50%, var(--white) 0 7deg, var(--sky-c) 7deg 14deg); animation: and-reac 260ms cubic-bezier(.2, 1.4, .4, 1); }
+.and-reac[hidden] { display: none; }
+.and-reac-cara { position: absolute; inset: 14%; border: 3px solid var(--line); border-radius: 50%; overflow: hidden; background: var(--sky-c); }
+.and-reac-cara img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.and-reac::after { content: ""; position: absolute; top: 12%; left: 10%; width: 13%; aspect-ratio: 1; border: 2px solid var(--line); border-radius: 0 50% 50% 50%; background: var(--sky-c); rotate: 45deg; }
+.and-reac b { position: absolute; top: 3%; right: 4%; font: 400 clamp(1.1rem, 4.4vw, 1.75rem)/1 var(--display); color: var(--yellow);
+  text-shadow: 2px 0 var(--line), -2px 0 var(--line), 0 2px var(--line), 0 -2px var(--line), 3px 3px 0 var(--line); }
+/* Top left: the bottom right of the stage is where the talk box's "Següent" sits. */
+.and-salta { position: absolute; left: 8px; top: 8px; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 12px; border: 2px solid var(--line); border-radius: 20px;
+  background: var(--white); color: var(--line); font: 800 0.8125rem/1 var(--text); cursor: pointer; box-shadow: 3px 3px 0 var(--line); }
+.and-salta:active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--line); }
+/* Too much money: the coins fly out of the booth, which shakes, and so does her total. */
+.and-escup > g { animation: and-escup 650ms cubic-bezier(.3, .7, .5, 1) both; }
+.and-escup text { transform-box: fill-box; transform-origin: center; animation: and-ptui 900ms ease-out both; }
+.and-caseta { transform-box: fill-box; transform-origin: center bottom; }
+.and-escopit .and-caseta { animation: and-tremola 320ms ease-in-out; }
+.and-escopit .and-posat { animation: and-tremola 320ms ease-in-out; }
+.and-barrera { transform-box: view-box; transform-origin: 301px 107.5px; transition: transform 600ms cubic-bezier(.3, 1.5, .5, 1); }
+.and-pagat .and-barrera { transform: rotate(80deg); }
+.and-cotxe-peatge .and-cotxe { transition: transform 1.4s ease-in; }
+.and-marxa .and-cotxe-peatge .and-cotxe { transform: translateX(300px); }
+
+/* Polete's road: each junction grows from the far end of the road; a right answer swings the valley. */
+.and-cruilla { opacity: 0; transform-box: view-box; transform-origin: 180px 104px; }
+.and-cruilla.and-ve { animation: and-cruilla linear forwards; }
+.j-andorra[data-nivell="2"] .and-placa[data-d] rect { fill: #FFFFFF; }
+.j-andorra[data-nivell="2"][data-want="L"] .and-placa[data-d="L"] rect, .j-andorra[data-nivell="2"][data-want="U"] .and-placa[data-d="U"] rect, .j-andorra[data-nivell="2"][data-want="R"] .and-placa[data-d="R"] rect { fill: var(--yellow); }
+.and-vall { transform-box: view-box; transform-origin: 180px 170px; }
+.and-stage[data-gir="L"] .and-vall { animation: and-gir 450ms ease-out; --gir: 60px; }
+.and-stage[data-gir="R"] .and-vall { animation: and-gir 450ms ease-out; --gir: -60px; }
+.and-stage[data-gir="U"] .and-vall { animation: and-recte 450ms ease-out; }
+.and-rodamon { animation: and-rodamon 4.5s linear infinite; }
+.and-rodamon > g { animation: and-roda 900ms linear infinite; transform-box: fill-box; transform-origin: center; }
+.and-croissant { transform-box: fill-box; transform-origin: center; animation: and-pols 900ms ease-in-out infinite alternate; }
+
+@keyframes and-pla { to { transform: translateX(-360px); } }
+@keyframes and-nuvol { to { transform: translateX(-40px); } }
+@keyframes and-ratlla { from { stroke-dashoffset: 30; } to { stroke-dashoffset: 0; } }
+@keyframes and-roda { to { transform: rotate(360deg); } }
+@keyframes and-bot { to { transform: translateY(1.2px); } }
+@keyframes and-nota { 0% { opacity: 0; transform: translateY(6px); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-16px); } }
+@keyframes and-entra { from { opacity: 0; transform: scale(0.94); } }
+@keyframes and-cola { from { transform: translateX(-40%) scale(0.9); background: var(--pink); } }
+@keyframes and-pols { to { transform: scale(1.06); } }
+@keyframes and-avi { 0% { opacity: 1; transform: translate(0, 0); } 15% { transform: translate(6px, -1px); } 100% { opacity: 1; transform: translate(40px, 0); } }
+@keyframes and-pudor { to { transform: translateY(-3px) scaleX(-1); } }
+@keyframes and-ranqueja { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes and-reac { from { opacity: 0; transform: translateX(40%) scale(0.8); } }
+@keyframes and-escup { 0% { transform: translate(0, 0) scale(0.3); } 40% { transform: translate(calc(var(--x) * 0.5), -16px) scale(1); } 100% { transform: translate(var(--x), var(--y)); } }
+@keyframes and-ptui { 0% { opacity: 0; transform: scale(0.4) rotate(-12deg); } 20% { opacity: 1; transform: scale(1.15) rotate(-8deg); } 75% { opacity: 1; transform: rotate(-8deg); } 100% { opacity: 0; transform: rotate(-8deg); } }
+@keyframes and-tremola { 25% { transform: translateX(-3px) rotate(-2deg); } 50% { transform: translateX(3px) rotate(2deg); } 75% { transform: translateX(-2px); } }
+@keyframes and-pal { to { transform: translateX(-440px); } }
+@keyframes and-portal { to { transform: translateX(-210px); } }
+@keyframes and-surt { from { transform: translateX(-210px); } to { transform: translateX(-560px); } }
+@keyframes and-llums { to { background-position: -70px 0; } }
+@keyframes and-flaix { from { opacity: 0.95; } to { opacity: 0; } }
+@keyframes and-frena { 30% { transform: rotate(3deg) translateX(4px); } }
+@keyframes and-corba { 25% { transform: rotate(-3deg) scale(1.08); } 75% { transform: rotate(3deg) scale(1.08); } }
+@keyframes and-cruilla { 0% { opacity: 0; transform: scale(0.12); } 10% { opacity: 1; } 100% { opacity: 1; transform: scale(1.05); } }
+@keyframes and-gir { 50% { transform: translateX(var(--gir)) skewX(-6deg); } }
+@keyframes and-recte { 50% { transform: scale(1.08); } }
+@keyframes and-rodamon { from { transform: translate(-30px, 150px); } to { transform: translate(400px, 150px); } }
+
+/* A phone has little height: the talk box, the panel and the queue give some back. */
+@media (max-width: 40rem) {
+  .j-andorra { gap: 6px; }
+  /* The wider face makes some lines wrap to three: the name tag sits a little higher and the lines a little tighter so they stay clear of it,
+     and the face rises 3px more to make up the top padding, so a two-line box is still 60px. */
+  .j-andorra .vn { padding: 6px 10px 3px 6px; min-height: 60px; }
+  .j-andorra .vn-face { margin-top: calc(-3px - var(--vn-sobre)); }
+  .j-andorra .vn-name { top: -1rem; left: calc(var(--vn-cara) + 14px); font-size: 12px; }
+  .j-andorra .vn-text { font-size: 14px; line-height: 1.2; }
+  .and-panel { min-height: 248px; padding: 6px 10px 8px; gap: 6px; }
+  .and-et { line-height: 1; }
+  .and-mobil { gap: 4px; }
+  .and-ara { gap: 1px 8px; padding: 4px 8px; }
+  .and-tit { font-size: 0.9375rem; }
+  .and-art { font-size: 0.75rem; }
+  .and-ara .and-prog { height: 8px; }
+  .and-cua { gap: 4px; }
+  /* 14px keeps "Father Stretch My Hands, Pt. 1" whole: it has to be read to be taken out. */
+  .and-song { min-height: 40px; padding: 2px 6px; }
+  .and-song b { font-size: 0.875rem; }
+  .and-song em { padding: 4px 8px; }
+  .and-caixer p { padding: 4px 10px; }
+  .and-bombolles { height: 142px; }
+  .and-bombolles li { padding: 4px 10px; }
+  .and-xat-cara { width: 26px; height: 26px; }
+  .and-dirs button { min-height: 44px; padding: 4px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .j-andorra *, .j-andorra *::before { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  .and-cruilla.and-ve { animation: none; opacity: 1; transform: scale(1); }
+  /* Still pictures instead of motion: the sign stands by the car, the tunnel is already over it, no flash. */
+  .j-andorra .and-pal { animation: none !important; transform: translateX(-105px); }
+  .j-andorra .and-portal { animation: none !important; transform: translateX(-210px); }
+  .j-andorra .and-flaix { display: none; }
+  /* The overpay's PTUI! stays as a still frame instead of fading out at once. */
+  .j-andorra .and-escup text { animation: none !important; }
+}

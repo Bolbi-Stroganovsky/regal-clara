@@ -1,0 +1,43 @@
+/* The trip reveal after Nosaltres on the 24th: the title card of a special episode. Everything hangs from .v-trip; tokens, .vn and .btn come from anime.css. */
+.v-trip { display: grid; gap: 12px; width: min(100%, 30rem); margin-inline: auto; font-family: var(--text); color: var(--line); text-align: left; }
+
+.vtrip-carta { position: relative; overflow: hidden; border: 4px solid var(--line); border-radius: 8px; background: var(--sky-b); box-shadow: 7px 7px 0 var(--pink); rotate: -1.5deg; animation: vtrip-entra 420ms cubic-bezier(.3, 1.5, .5, 1); }
+.vtrip-svg { display: block; width: 100%; height: auto; aspect-ratio: 360 / 210; }
+.vtrip-titol { position: absolute; inset: 6% 0 auto; display: grid; justify-items: center; gap: 4px; text-align: center; pointer-events: none; }
+.vtrip-ep { padding: 1px 10px; background: var(--line); color: var(--yellow); border: 2px solid var(--white); skew: -10deg; font: 800 0.75rem/1.4 var(--text); letter-spacing: 0.08em; text-transform: uppercase; animation: vtrip-baixa 300ms 100ms ease-out both; }
+.vtrip-gran { font: 400 clamp(1.7rem, 8.4vw, 2.6rem)/1 var(--display); color: var(--white); rotate: -3deg; animation: vtrip-segell 460ms 180ms cubic-bezier(.3, 1.6, .5, 1) both;
+  text-shadow: 3px 0 var(--line), -3px 0 var(--line), 0 3px var(--line), 0 -3px var(--line), 2px 2px var(--line), -2px -2px var(--line), 2px -2px var(--line), -2px 2px var(--line), 6px 6px 0 var(--pink); }
+
+/* The case drops in and bounces, the stickers slap on one by one, the tag swings, a plane goes by behind. */
+.vtrip-raigs { transform-box: view-box; transform-origin: 180px 130px; animation: vtrip-gira 40s linear infinite; }
+.vtrip-maleta { transform-box: view-box; transform-origin: 180px 196px; animation: vtrip-cau 640ms cubic-bezier(.3, 1.4, .5, 1) both; }
+.vtrip-adh { transform-box: fill-box; transform-origin: center; animation: vtrip-adh 280ms cubic-bezier(.3, 1.8, .5, 1) both; animation-delay: calc(700ms + var(--d) * 160ms); }
+.vtrip-etiqueta { transform-box: view-box; transform-origin: 197px 84px; animation: vtrip-balla 1.6s ease-in-out 700ms infinite alternate; }
+.vtrip-avio { animation: vtrip-vola 7s linear 400ms infinite both; }
+.vtrip-confeti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.vtrip-confeti i { position: absolute; top: -12px; width: 8px; height: 12px; border: 1.5px solid var(--line); animation: vtrip-confeti 2s ease-in both; }
+
+/* Adrià's face (sized in anime.css) is a portrait on the box's bottom that may stick out above its top edge, into the gap under the card;
+   the tilted card dips at its left corner, so the gap leaves room for both. */
+.v-trip .vn { grid-template-columns: var(--vn-cara) 1fr; gap: 10px; margin: max(8px, calc(var(--vn-sobre) - 4px)) 0 0; padding: 9px 12px 9px 9px; }
+.v-trip .vn-face { width: var(--vn-cara); align-self: end; margin-top: calc(-12px - var(--vn-sobre)); }
+.v-trip .vn-face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.v-trip .vn-name { left: calc(var(--vn-cara) + 18px); font-size: 13px; }
+.v-trip .vn-text { font-size: 15px; line-height: 1.3; }
+.vtrip-boto { justify-self: center; min-width: 11rem; font-size: 1.125rem !important; }
+
+@keyframes vtrip-entra { from { transform: scale(0.9); opacity: 0; } }
+@keyframes vtrip-baixa { from { transform: translateY(-14px); opacity: 0; } }
+@keyframes vtrip-segell { from { transform: scale(2); opacity: 0; } }
+@keyframes vtrip-gira { to { transform: rotate(360deg); } }
+@keyframes vtrip-cau { 0% { transform: translateY(-150px); } 100% { transform: translateY(0); } }
+@keyframes vtrip-adh { from { transform: scale(2.2) rotate(-20deg); opacity: 0; } }
+@keyframes vtrip-balla { from { transform: rotate(-7deg); } to { transform: rotate(9deg); } }
+@keyframes vtrip-vola { from { transform: translate(-30px, 170px) rotate(-14deg); } to { transform: translate(560px, 30px) rotate(-14deg); } }
+@keyframes vtrip-confeti { from { transform: translateY(0) rotate(0); } to { transform: translateY(240px) rotate(var(--r)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .v-trip *, .v-trip *::before, .vtrip-carta { animation-duration: 1ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+  /* Still, the plane sits where it can be seen. */
+  .vtrip-avio { animation: none !important; transform: translate(250px, 70px) rotate(-14deg); }
+}

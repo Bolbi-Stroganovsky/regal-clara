@@ -1,0 +1,84 @@
+/* Old challenge gg, Gossip Girl, in the anime look. Everything hangs from .v-gg; the tokens, .vn and the fonts come from anime.css. */
+.v-gg { display: grid; gap: 8px; width: min(100%, 34rem); margin-inline: auto; color: var(--line); text-align: left; font-family: var(--text); }
+.v-gg kbd { display: inline-grid; place-items: center; min-width: 1.35em; height: 1.35em; padding: 0 0.2em; border: 2px solid var(--line); border-radius: 4px; background: var(--white); color: var(--line); font: 800 0.6875rem/1 var(--text); }
+
+/* The stage: the Met steps, like a TV screen with the hard cel shadow. */
+.vgg-stage { position: relative; border: 3px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--sky-b); box-shadow: 5px 5px 0 var(--line); }
+.vgg-svg { display: block; width: 100%; height: auto; }
+.vgg-flash { position: absolute; inset: 0; background: var(--white); opacity: 0; pointer-events: none; }
+.vgg-flaix .vgg-flash { animation: vgg-flaix 320ms ease-out; }
+
+/* Who is on the steps: a grey shadow until she names them, then the chibi pops up. */
+.vgg-ombra { fill: rgb(28 33 71 / 0.28); stroke: rgb(255 255 255 / 0.7); stroke-dasharray: 3 2; transition: opacity 200ms ease-out; }
+.vgg-fig { opacity: 0; transform: translateY(8px) scale(0.6); transform-box: fill-box; transform-origin: 50% 100%; transition: opacity 160ms ease-out, transform 160ms ease-in; }
+.vgg-fig.on { opacity: 1; transform: none; transition: opacity 200ms ease-out, transform 380ms cubic-bezier(.2, 1.6, .4, 1); }
+.vgg-ombra:has(+ .vgg-fig.on) { opacity: 0; }
+.vgg-xoxo, .vgg-cors { opacity: 0; transition: opacity 300ms ease-out; }
+.vgg-fi .vgg-xoxo, .vgg-fi .vgg-cors { opacity: 1; }
+.vgg-fi .vgg-cors g g { transform-box: fill-box; transform-origin: center; animation: vgg-cor 900ms ease-in-out infinite alternate; }
+.vgg-fi .vgg-xoxo text { transform-box: fill-box; transform-origin: center; animation: vgg-pop 420ms cubic-bezier(.2, 1.6, .4, 1); }
+
+/* The 2007 phone, held over the bottom of the steps. */
+.vgg-phone { position: relative; z-index: 1; display: grid; gap: 8px; margin: -22px 14px 0; padding: 11px 9px 8px; border: 3px solid var(--line); border-radius: 20px 20px 24px 24px; background: linear-gradient(160deg, #FF8CC0, var(--pink) 45%, #E0367F); box-shadow: 5px 5px 0 var(--line); }
+.vgg-ear { position: absolute; top: 3px; left: 50%; width: 44px; height: 5px; margin-left: -22px; border-radius: 3px; background: var(--line); }
+.vgg-charm { position: absolute; left: -19px; bottom: 12px; width: 30px; transform-origin: 50% 0; rotate: 8deg; }
+.vgg-charm svg { width: 100%; }
+.vgg-buzz { animation: vgg-buzz 320ms linear; }
+.vgg-buzz .vgg-charm { animation: vgg-gronxa 900ms ease-out; }
+
+/* The screen: a pale LCD with Gossip Girl's bar on top. One height for every blast, so the game does not jump. */
+.vgg-screen { display: grid; grid-template-rows: auto 1fr; height: 120px; overflow: hidden; border: 3px solid var(--line); border-radius: 10px; background: #E4F6FF; }
+.vgg-bar { display: flex; align-items: center; gap: 8px; padding: 2px 8px; background: var(--line); color: var(--white); }
+.vgg-bar b { flex: 1; font: 400 0.8125rem/1.4 var(--display); letter-spacing: 0.02em; }
+.vgg-senyal { display: inline-flex; align-items: flex-end; gap: 1.5px; height: 10px; }
+.vgg-senyal i { width: 3px; background: var(--white); }
+.vgg-senyal i:nth-child(1) { height: 4px; } .vgg-senyal i:nth-child(2) { height: 6px; } .vgg-senyal i:nth-child(3) { height: 8px; } .vgg-senyal i:nth-child(4) { height: 10px; }
+.vgg-bat { display: inline-flex; width: 20px; height: 10px; padding: 1px; border: 2px solid var(--white); border-radius: 2px; }
+.vgg-bat i { width: 70%; background: var(--yellow); }
+
+.vgg-feed { display: grid; align-content: center; padding: 6px 9px; }
+.vgg-blast { padding: 5px 9px 6px; background: var(--white); border: 2px solid var(--line); border-radius: 4px 12px 12px 12px; box-shadow: 3px 3px 0 var(--sky-b); font-size: 0.9375rem; font-weight: 700; line-height: 1.28; animation: vgg-in 240ms ease-out; }
+.vgg-de { display: block; font: 800 0.6875rem/1.3 var(--text); letter-spacing: 0.08em; text-transform: uppercase; color: #D1135F; }
+.vgg-blast b { display: inline-block; padding: 0 8px; border: 2px solid var(--line); border-radius: 12px; background: var(--pink); color: var(--white); font: 400 0.8125rem/1.35 var(--display); rotate: -4deg; animation: vgg-pop 300ms cubic-bezier(.2, 1.6, .4, 1); }
+.vgg-dots { display: flex; gap: 5px; justify-self: start; padding: 9px 12px; background: var(--white); border: 2px solid var(--line); border-radius: 4px 12px 12px 12px; }
+.vgg-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); animation: vgg-dot 900ms ease-in-out infinite; }
+.vgg-dots i:nth-child(2) { animation-delay: 150ms; } .vgg-dots i:nth-child(3) { animation-delay: 300ms; }
+.vgg-error { display: flex; align-items: center; justify-content: center; gap: 12px; color: #D1135F; animation: vgg-in 200ms ease-out; }
+.vgg-error b { font: 400 1.5rem/1 var(--display); text-transform: uppercase; }
+.vgg-tancat .vgg-screen { background: #FFE3F0; }
+.vgg-quote { padding: 8px 10px; background: var(--line); color: var(--white); border-radius: 4px 12px 12px 12px; font: 400 1rem/1.3 var(--display); text-wrap: balance; box-shadow: 3px 3px 0 var(--pink); animation: vgg-in 400ms ease-out; }
+
+/* The keypad: one big key per name. */
+.vgg-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; border: 2px solid var(--line); border-radius: 12px; background: #D6327A; }
+.vgg-key { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 4px 10px; border: 2.5px solid var(--line); border-radius: 12px; background: var(--white); color: var(--line); font: 400 1.0625rem/1 var(--display); box-shadow: 3px 3px 0 var(--line); cursor: pointer; }
+.vgg-key kbd { position: absolute; left: 6px; }
+.vgg-key:not(:disabled):active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--line); }
+@media (hover: hover) and (pointer: fine) { .vgg-key:not(:disabled):hover { background: var(--pale); } }
+/* Named already: the key stays down, in yellow. */
+.vgg-key:disabled { background: var(--yellow); box-shadow: none; translate: 2px 2px; cursor: default; }
+/* Locked after a wrong name: the whole keypad greys out, so named keys do not turn a third colour. */
+.vgg-tancat .vgg-keys { filter: grayscale(1) opacity(0.6); }
+
+/* The talk box, compact. Gossip Girl's badge is the silhouette on purpose. The face stands out of the top edge like a
+   visual-novel portrait (11px is the box's top padding and border), and the gap above keeps it off the phone. */
+.v-gg .vn { grid-template-columns: var(--vn-cara) 1fr; gap: 10px; margin-top: calc(var(--vn-sobre) - 8px); padding: 8px 12px 8px 8px; min-height: 66px; }
+.v-gg .vn-face { width: var(--vn-cara); align-self: end; margin-top: calc(-11px - var(--vn-sobre)); }
+.v-gg .vn-face svg { display: block; width: 100%; height: 100%; }
+.v-gg .vn-name { left: calc(var(--vn-cara) + 18px); font-size: 13px; }
+.v-gg .vn-text { font-size: 15px; line-height: 1.3; }
+/* The phone is held over the stage (z-index 1): the "Següent" pill goes over its bottom edge, not under it. */
+.v-gg .vn-seg { z-index: 2; }
+/* On a wide screen the face clears the phone's hard shadow. */
+@media (min-width: 40.01rem) { .v-gg .vn { margin-top: calc(var(--vn-sobre) - 2px); } }
+
+@keyframes vgg-flaix { from { opacity: 0.85; } }
+@keyframes vgg-in { from { opacity: 0; transform: scale(0.94); } }
+@keyframes vgg-pop { from { transform: scale(0.4); } }
+@keyframes vgg-dot { 50% { transform: translateY(-4px); } }
+@keyframes vgg-buzz { 20% { transform: translateX(-3px) rotate(-0.6deg); } 40% { transform: translateX(3px) rotate(0.6deg); } 60% { transform: translateX(-2px); } 80% { transform: translateX(2px); } }
+@keyframes vgg-gronxa { 25% { rotate: 28deg; } 55% { rotate: -14deg; } 80% { rotate: 14deg; } }
+@keyframes vgg-cor { to { transform: translateY(-4px) scale(1.15); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .v-gg *, .v-gg { animation: none !important; transition: none !important; }
+}

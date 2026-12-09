@@ -1,0 +1,122 @@
+/* Day 14, the first date at the Saona. Everything hangs from .j-saona; the tokens, .vn and .btn come from anime.css. */
+.j-saona { display: grid; gap: 10px; width: min(100%, 36rem); margin-inline: auto; font-family: var(--text); color: var(--line); text-align: left; }
+.j-saona kbd { display: inline-grid; place-items: center; min-width: 1.35em; height: 1.35em; padding: 0 0.2em; border: 2px solid var(--line); border-radius: 4px; background: var(--white); color: var(--line); font: 800 0.75rem/1 var(--text); }
+.j-saona .btn kbd { margin-left: 0.4em; font-size: 0.6875rem; }
+
+/* The stage: a TV screen of the restaurant, with the hard cel shadow. */
+.j-saona .sao-stage { position: relative; aspect-ratio: 360 / 150; border: 3px solid var(--line); border-radius: 8px; overflow: hidden; background: #FFF1DA; box-shadow: 5px 5px 0 var(--line); }
+.j-saona .sao-svg { display: block; width: 100%; height: 100%; }
+.j-saona .sao-carta { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; padding: 10px; text-align: center; color: var(--white);
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgb(28 33 71 / 0.9) 0 6deg, rgb(214 38 111 / 0.88) 6deg 12deg); animation: sao-entra 300ms ease-out; }
+.j-saona .sao-carta-n { font: 800 0.875rem/1.2 var(--text); letter-spacing: 0.08em; text-transform: uppercase; color: var(--yellow); }
+.j-saona .sao-carta-t { margin-bottom: 6px; font: 400 clamp(1.25rem, 5vw, 1.75rem)/1.1 var(--display); text-wrap: balance;
+  text-shadow: 2px 0 var(--line), -2px 0 var(--line), 0 2px var(--line), 0 -2px var(--line), 4px 4px 0 var(--pink); }
+.j-saona .sao-avis { position: absolute; inset: auto 0 34%; text-align: center; font: 400 clamp(1.2rem, 5vw, 1.7rem)/1 var(--display); color: var(--yellow); rotate: -4deg;
+  text-shadow: 2px 0 var(--line), -2px 0 var(--line), 0 2px var(--line), 0 -2px var(--line), 3px 3px 0 var(--pink); animation: sao-entra 250ms cubic-bezier(.2, 1.5, .4, 1); pointer-events: none; }
+
+/* The talk box, compact. The face is the shared portrait size and sticks out var(--vn-sobre) above the box (9px: padding and border). */
+.j-saona .vn { grid-template-columns: var(--vn-cara) 1fr; gap: 10px; margin: 6px 0 0; padding: 6px 12px 6px 8px; min-height: 62px; }
+.j-saona .vn-face { width: var(--vn-cara); align-self: end; margin-top: calc(-9px - var(--vn-sobre)); background: var(--sky-c); overflow: hidden; }
+.j-saona .vn-face > * { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+.j-saona .vn-name { left: calc(var(--vn-cara) + 18px); font-size: 13px; }
+.j-saona .vn-text { font-size: 15px; line-height: 1.3; }
+/* The part of Adrià's joke he has not said yet: it keeps its place in the box. */
+.j-saona .sao-encara { visibility: hidden; }
+
+/* The panel: the química on top, each phase's controls below. One height for every phase, so the game does not resize. */
+.j-saona .sao-panel { display: grid; grid-template-rows: auto 1fr; gap: 8px; height: 214px; padding: 8px 12px 11px; background: var(--white); border: 3px solid var(--line); border-radius: 8px; box-shadow: 5px 5px 0 var(--sky-b); }
+.j-saona .sao-hud { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.j-saona .sao-hud p { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 3px; font: 800 0.75rem/1.2 var(--text); white-space: nowrap; }
+.j-saona .sao-hud span { overflow: hidden; text-overflow: ellipsis; }
+.j-saona .sao-barra { height: 14px; border: 3px solid var(--line); border-radius: 9px; overflow: hidden; background: #E7EEFF; }
+.j-saona .sao-barra i { display: block; width: 0; height: 100%; border-right: 3px solid var(--line); }
+.j-saona .sao-q .sao-barra i { background: repeating-linear-gradient(-60deg, var(--pink) 0 8px, #FF8FC0 8px 16px); transition: width 120ms linear; }
+.j-saona .sao-r .sao-barra i { background: repeating-linear-gradient(-60deg, var(--sky-b) 0 8px, #6CC8FF 8px 16px); }
+.j-saona .sao-fred .sao-q .sao-barra { animation: sao-alerta 500ms ease-in-out infinite alternate; }
+.j-saona[data-fase="3"] .sao-r { visibility: hidden; }
+.j-saona .sao-cos { position: relative; display: grid; align-content: start; gap: 6px; min-height: 0; }
+.j-saona .sao-et { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-height: 22px; font: 800 0.75rem/1.2 var(--text); letter-spacing: 0.05em; text-transform: uppercase; color: #4A5080; }
+.j-saona .sao-et b { padding: 1px 7px; border: 2px solid var(--line); border-radius: 12px; background: var(--yellow); color: var(--line); letter-spacing: 0; text-transform: none; animation: sao-entra 220ms ease-out; }
+
+/* Phase 1: the menu. */
+.j-saona .sao-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.j-saona .sao-opt { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px; min-height: 44px; padding: 4px 8px; text-align: left; border: 2px solid var(--line); border-radius: 8px;
+  background: var(--white); color: var(--line); font: 700 0.8125rem/1.15 var(--text); cursor: pointer; box-shadow: 3px 3px 0 var(--line); }
+/* Her order is a single line: it takes the whole row. */
+.j-saona .sao-opt:only-child { grid-column: 1 / -1; }
+.j-saona .sao-opt:disabled { opacity: 0.4; cursor: default; }
+.j-saona .sao-opt:not(:disabled):active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--line); }
+.j-saona .sao-opt.sao-be { opacity: 1; background: var(--pink); color: var(--white); }
+.j-saona .sao-opt.sao-toca { background: var(--yellow); animation: sao-pols 700ms ease-in-out infinite alternate; }
+
+/* Phase 2: three lanes the topics float up. */
+.j-saona .sao-carrils { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; min-height: 0; }
+/* The lanes take all the room the panel has left. */
+.j-saona[data-fase="2"] .sao-cos { grid-template-rows: 1fr; align-content: stretch; }
+.j-saona .sao-carril { position: relative; overflow: hidden; border: 2px dashed rgb(28 33 71 / 0.28); border-radius: 8px; background: linear-gradient(#FFF7EC, #FFE9D2); }
+.j-saona .sao-carril kbd { position: absolute; bottom: 4px; left: 50%; translate: -50% 0; }
+.j-saona .sao-tema { position: absolute; top: 0; left: 4px; right: 4px; min-height: 40px; padding: 4px 6px; border: 2.5px solid var(--line); border-radius: 16px 16px 16px 4px; background: var(--white); color: var(--line);
+  font: 800 0.8125rem/1.1 var(--text); overflow-wrap: anywhere; box-shadow: 3px 3px 0 var(--line); cursor: pointer; will-change: transform; }
+/* Near the top a topic is about to go: it fades. */
+.j-saona .sao-tema { opacity: calc(1 - max(0, var(--p, 0) - 0.8) * 3); }
+.j-saona .sao-tema.sao-si { background: var(--pink); color: var(--white); animation: sao-fora 280ms ease-out forwards; }
+.j-saona .sao-tema.sao-no { background: #C9CEDF; animation: sao-fora 280ms ease-out forwards; }
+.j-saona[data-nivell="2"] .sao-tema.sao-bo { background: var(--yellow); }
+/* Taken beats the level-2 yellow, so the text stays readable while it leaves. */
+.j-saona[data-nivell="2"] .sao-tema.sao-bo.sao-si { background: var(--pink); color: var(--white); }
+.j-saona .sao-acudit { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 8px; border-radius: 8px; background: rgb(255 255 255 / 0.94); text-align: center; font-weight: 700; font-size: 0.875rem; }
+.j-saona .sao-acudit[hidden] { display: none; }
+.j-saona .sao-riu.sao-toca { background: var(--yellow); animation: sao-pols 400ms ease-in-out infinite alternate; }
+
+/* Phase 3: Adrià's fork swings across, her mouth is the pink band. */
+.j-saona .sao-pista { position: relative; height: 60px; margin-bottom: 4px; border: 2.5px solid var(--line); border-radius: 12px; overflow: hidden; background: repeating-linear-gradient(90deg, #FFFFFF 0 14px, #FFF1F7 14px 28px); }
+.j-saona .sao-boca { position: absolute; top: 6px; bottom: 6px; display: grid; place-items: end center; padding-bottom: 2px; border: 2.5px dashed var(--pink); border-radius: 10px; background: rgb(255 79 154 / 0.16); font: 800 0.75rem/1 var(--text); color: #D6266F; }
+.j-saona .sao-tros { position: absolute; top: 50%; width: 96px; translate: -14% -50%; pointer-events: none; }
+.j-saona .sao-tros svg { display: block; width: 100%; }
+.j-saona .sao-tros.sao-cau { animation: sao-cau 700ms ease-in forwards; }
+.j-saona .sao-tros.sao-menjat { opacity: 0; transition: opacity 200ms; }
+.j-saona .sao-mossega, .j-saona .sao-accepta, .j-saona .sao-fi { justify-self: center; }
+.j-saona[data-fase="3"] .sao-cos { align-content: center; }
+
+/* The stage, phase by phase: the waiter, the menus, the sparkling water, the plates and Adrià's arm. */
+.j-saona .sao-cambrer-g { opacity: 0; transform: translateX(160px); transition: transform 600ms ease-out, opacity 300ms; }
+.j-saona[data-fase="1"]:not(.sao-marxa) .sao-cambrer-g, .j-saona.sao-serveix .sao-cambrer-g { opacity: 1; transform: none; }
+.j-saona .sao-cartes, .j-saona .sao-plats, .j-saona .sao-brac, .j-saona .sao-gas, .j-saona .sao-estrelles, .j-saona .sao-suor, .j-saona .sao-bla, .j-saona .sao-silenci-b, .j-saona .sao-wow { display: none; }
+.j-saona[data-fase="1"] .sao-cartes, .j-saona[data-fase="3"] .sao-plats, .j-saona.sao-forquilla .sao-brac { display: inline; }
+.j-saona[data-fase="2"] .sao-gas, .j-saona[data-fase="3"] .sao-gas { display: inline; }
+.j-saona .sao-bombolles circle { transform-box: fill-box; animation: sao-bombolla 1.6s ease-in infinite; }
+.j-saona .sao-bombolles circle:nth-child(2n) { animation-delay: -0.8s; }
+.j-saona[data-fase="1"] .sao-suor, .j-saona.sao-fred .sao-suor, .j-saona.sao-rotllo .sao-suor { display: inline; }
+.j-saona.sao-rotllo .sao-bla, .j-saona.sao-silenci .sao-silenci-b { display: inline; animation: sao-entra 220ms ease-out; transform-box: fill-box; transform-origin: center; }
+.j-saona.sao-wow-a .sao-wow-a, .j-saona.sao-wow-c .sao-wow-c { display: inline; animation: sao-esclat 500ms cubic-bezier(.2, 1.4, .4, 1); transform-box: view-box; }
+.j-saona .sao-wow-a { transform-origin: 262px 58px; }
+.j-saona .sao-wow-c { transform-origin: 98px 58px; }
+.j-saona.sao-wow-a .sao-adria .sao-estrelles, .j-saona.sao-wow-c .sao-clara .sao-estrelles, .j-saona.sao-canvi .sao-clara .sao-estrelles { display: inline; }
+.j-saona.sao-wow-a .sao-adria .sao-ulls, .j-saona.sao-wow-c .sao-clara .sao-ulls, .j-saona.sao-canvi .sao-clara .sao-ulls { display: none; }
+.j-saona.sao-forquilla .sao-brac-mou { animation: sao-tremola 180ms ease-in-out infinite alternate; }
+.j-saona .sao-plat-c, .j-saona .sao-plat-a { transition: transform 1s cubic-bezier(.6, 0, .3, 1); }
+.j-saona.sao-canvi .sao-plat-c { transform: translateX(120px); }
+.j-saona.sao-canvi .sao-plat-a { transform: translateX(-120px); }
+.j-saona .sao-cors path { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.j-saona.sao-cor .sao-cors path { animation: sao-cor 1.2s ease-out; }
+.j-saona.sao-cor .sao-cors g:nth-child(2) path { animation-delay: 120ms; }
+.j-saona.sao-cor .sao-cors g:nth-child(3) path { animation-delay: 240ms; }
+.j-saona .sao-flama { transform-box: fill-box; transform-origin: 50% 100%; animation: sao-flama 900ms ease-in-out infinite alternate; }
+
+@keyframes sao-entra { from { opacity: 0; transform: scale(0.9); } }
+@keyframes sao-pols { to { transform: scale(1.04); } }
+@keyframes sao-alerta { to { border-color: #D6266F; } }
+@keyframes sao-fora { to { opacity: 0; transform: translateY(-20px) scale(1.15); } }
+@keyframes sao-cau { to { translate: -14% 140%; rotate: 70deg; opacity: 0; } }
+@keyframes sao-esclat { from { transform: scale(0.2) rotate(-30deg); } }
+@keyframes sao-tremola { to { transform: translate(1px, -1.5px); } }
+@keyframes sao-cor { 0% { opacity: 0; transform: translateY(6px) scale(0.6); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px) scale(1.2); } }
+@keyframes sao-flama { to { transform: scaleY(1.18) skewX(4deg); } }
+@keyframes sao-bombolla { from { transform: translateY(2px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-3px); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .j-saona *, .j-saona *::before { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  /* The topics stay in the middle of their lane and fade as they run out. */
+  .j-saona .sao-tema { top: 50%; translate: 0 -70%; }
+  .j-saona .sao-tema::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 5px; height: 3px; border-radius: 2px; background: var(--pink); transform-origin: left; transform: scaleX(calc(1 - var(--p, 0))); }
+}

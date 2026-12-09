@@ -1,0 +1,84 @@
+/* Old challenge g11, Bazinga, redrawn as a TV anime. Everything hangs from .v-g11; the tokens, .vn and kbd look come from anime.css and andorra. */
+.v-g11 { display: grid; gap: 10px; width: min(100%, 36rem); margin-inline: auto; font-family: var(--text); color: var(--line); text-align: left; }
+.v-g11 kbd { display: inline-grid; place-items: center; min-width: 1.35em; height: 1.35em; padding: 0 0.2em; border: 2px solid var(--line); border-radius: 4px; background: var(--white); color: var(--line); font: 800 0.75rem/1 var(--text); }
+
+/* The stage: the flat on a TV screen, two arms coming in from its edges. Sizes inside it follow its width (cqw). */
+.vg11-stage { position: relative; container-type: inline-size; aspect-ratio: 360 / 190; overflow: hidden; border: 3px solid var(--line); border-radius: 8px; background: #DCD3FF; box-shadow: 5px 5px 0 var(--line); }
+.vg11-pis, .vg11-linies, .vg11-linies svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.vg11-linies { opacity: 0; pointer-events: none; }
+.vg11-xoc .vg11-linies { opacity: 0.5; animation: vg11-linies 140ms steps(2) infinite; }
+
+.vg11-ma { position: absolute; top: 24%; width: 44%; aspect-ratio: 152 / 114; }
+.vg11-teva { left: 0; transform-origin: -32% 50%; }
+.vg11-seva { right: 0; transform-origin: 132% 50%; }
+.vg11-ma-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(3px 3px 0 var(--line)); }
+/* The winner gets a spinning star behind the fist; the loser greys out and shudders. */
+.vg11-esclat { position: absolute; top: 50%; width: 84%; aspect-ratio: 1; translate: -50% -50%; scale: 0; }
+.vg11-teva .vg11-esclat { left: 68%; }
+.vg11-seva .vg11-esclat { left: 32%; }
+.vg11-guanya .vg11-esclat { scale: 1; animation: vg11-pop 320ms cubic-bezier(0.3, 1.6, 0.5, 1) both, vg11-gira 8s linear infinite; }
+.vg11-guanya .vg11-ma-svg { animation: vg11-bot 320ms ease-out; }
+.vg11-perd .vg11-ma-svg { filter: drop-shadow(3px 3px 0 var(--line)) saturate(0.35) brightness(0.93); animation: vg11-tremola 380ms ease-in-out; }
+
+.vg11-vs { position: absolute; left: 50%; top: 56%; margin: 0; translate: -50% -50%; rotate: -6deg; pointer-events: none; color: var(--yellow); font: 400 8.5cqw/1 var(--display); white-space: nowrap;
+  text-shadow: 2px 0 var(--line), -2px 0 var(--line), 0 2px var(--line), 0 -2px var(--line), 2px 2px var(--line), -2px -2px var(--line), 2px -2px var(--line), -2px 2px var(--line), 4px 4px 0 var(--pink); }
+.vg11-xoc .vg11-vs, .vg11-stage:has(.vg11-guanya) .vg11-vs { opacity: 0; }
+.vg11-empat .vg11-vs { color: var(--white); font-size: 6.5cqw; animation: vg11-pop 260ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+
+/* The score, as a fighting game puts it in the top corners: three points each. */
+.vg11-marc { position: absolute; top: 4%; display: flex; align-items: center; gap: max(4px, 1cqw); margin: 0; padding: max(3px, 0.8cqw) max(8px, 2cqw); background: var(--white); border: 2.5px solid var(--line); border-radius: 999px; box-shadow: 2px 2px 0 var(--line);
+  font: 800 max(11px, 2.9cqw)/1 var(--text); letter-spacing: 0.04em; text-transform: uppercase; }
+.vg11-marc-tu { left: 2.5%; }
+.vg11-marc-ell { right: 2.5%; flex-direction: row-reverse; }
+.vg11-marc i { width: max(10px, 2.6cqw); aspect-ratio: 1; border: 2px solid var(--line); border-radius: 50%; background: #E7EEFF; }
+.vg11-marc-tu .vg11-ple { background: var(--pink); }
+.vg11-marc-ell .vg11-ple { background: #2BB3A0; }
+.vg11-ple { animation: vg11-pop 280ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+
+/* The cards over the stage: Sheldon's catchphrase, and the final score. */
+.vg11-carta { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 2cqw; padding: 12px; text-align: center; color: var(--white);
+  background: repeating-conic-gradient(from 0deg at 50% 50%, var(--pink) 0 6deg, #FF79B4 6deg 12deg); animation: vg11-carta 300ms ease-out; }
+.vg11-fi { background: repeating-conic-gradient(from 0deg at 50% 50%, rgb(28 33 71 / 0.92) 0 6deg, rgb(13 71 217 / 0.92) 6deg 12deg); }
+.vg11-carta-t { margin: 0; rotate: -4deg; font: 400 11cqw/1.05 var(--display); white-space: nowrap;
+  text-shadow: 3px 0 var(--line), -3px 0 var(--line), 0 3px var(--line), 0 -3px var(--line), 2px 2px var(--line), -2px -2px var(--line), 2px -2px var(--line), -2px 2px var(--line), 6px 6px 0 var(--line); }
+.vg11-fi .vg11-carta-s { font-size: 7cqw; color: var(--white); }
+.vg11-fi .vg11-carta-t { font-size: 8cqw; color: var(--yellow); text-shadow: 3px 0 var(--line), -3px 0 var(--line), 0 3px var(--line), 0 -3px var(--line), 2px 2px var(--line), -2px -2px var(--line), 2px -2px var(--line), -2px 2px var(--line), 5px 5px 0 var(--pink); }
+.vg11-carta-s { margin: 0; color: var(--yellow); font: 400 max(15px, 4.4cqw)/1.2 var(--display); text-shadow: 2px 0 var(--line), -2px 0 var(--line), 0 2px var(--line), 0 -2px var(--line), 3px 3px 0 var(--line); }
+
+/* The talk box, compact like Andorra's: Sheldon calls every throw. The face stands out of the top edge like a
+   visual-novel portrait (12px is the box's top padding and border), and the gap above leaves it room. */
+.v-g11 .vn { grid-template-columns: var(--vn-cara) 1fr; gap: 10px; margin: calc(var(--vn-sobre) - 10px) 0 0; padding: 9px 12px 9px 9px; min-height: 84px; }
+.v-g11 .vn-face { width: var(--vn-cara); align-self: end; margin-top: calc(-12px - var(--vn-sobre)); }
+.v-g11 .vn-face svg { display: block; width: 100%; height: 100%; }
+.v-g11 .vn-name { left: calc(var(--vn-cara) + 18px); font-size: 13px; }
+.v-g11 .vn-text { font-size: 15px; line-height: 1.3; }
+
+/* The five throws. */
+.vg11-tria { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; padding: 10px; background: var(--white); border: 3px solid var(--line); border-radius: 8px; box-shadow: 5px 5px 0 var(--sky-b); }
+.vg11-opc { position: relative; display: grid; justify-items: center; align-content: end; gap: 5px; min-width: 0; min-height: 44px; padding: 8px 2px 7px; border: 2.5px solid var(--line); border-radius: 10px; background: #EAF4FF; color: var(--line); box-shadow: 3px 3px 0 var(--line); font: 800 0.8125rem/1 var(--text); cursor: pointer; }
+.vg11-opc kbd { position: absolute; top: -7px; right: -7px; font-size: 0.625rem; min-width: 1.4em; height: 1.4em; }
+.vg11-icona { height: 58px; width: auto; overflow: visible; filter: drop-shadow(2px 2px 0 var(--line)); }
+.vg11-opc:active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--line); }
+.v-g11 .vg11-opc:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+.vg11-opc.vg11-triat { background: #FFE3F0; }
+.v-g11[data-nivell="2"] .vg11-opc:is([data-h="Paper"], [data-h="Llangardaix"]) { background: var(--yellow); }
+.vg11-ocupat .vg11-opc { cursor: default; }
+@media (hover: hover) and (pointer: fine) { .v-g11:not(.vg11-ocupat) .vg11-opc:hover { background: var(--pale); } }
+
+@media (max-width: 30rem) {
+  .vg11-tria { gap: 4px; padding: 7px; }
+  .vg11-opc { padding: 7px 2px 6px; gap: 4px; font-size: min(0.75rem, 2.55vw); letter-spacing: -0.01em; }
+  .vg11-opc span { font-size: min(0.75rem, 2.3vw); }
+  .vg11-icona { height: 42px; }
+}
+
+@keyframes vg11-linies { to { transform: scale(1.04) rotate(0.6deg); } }
+@keyframes vg11-pop { from { scale: 0; } }
+@keyframes vg11-gira { to { rotate: 360deg; } }
+@keyframes vg11-bot { 40% { scale: 1.08; } }
+@keyframes vg11-tremola { 20% { translate: -4px 0; } 40% { translate: 4px 0; } 60% { translate: -3px 0; } 80% { translate: 2px 0; } }
+@keyframes vg11-carta { from { opacity: 0; transform: scale(1.12); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .v-g11 *, .v-g11 *::before { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}

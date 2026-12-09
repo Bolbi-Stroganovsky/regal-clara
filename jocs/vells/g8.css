@@ -1,0 +1,88 @@
+/* Old challenge g8, Father: Kanye's studio and his sampler. Everything hangs from .v-g8; the tokens, .vn and .btn come from anime.css. */
+.v-g8 { display: grid; gap: 10px; width: min(100%, 32rem); margin-inline: auto; font-family: var(--text); color: var(--line); text-align: left; }
+.v-g8 kbd { display: inline-grid; place-items: center; min-width: 1.35em; height: 1.35em; padding: 0 0.2em; border: 2px solid var(--line); border-radius: 4px; background: var(--white); color: var(--line); font: 800 0.6875rem/1 var(--text); }
+
+/* The studio, a TV screen with the hard cel shadow. */
+.vg8-stage { position: relative; aspect-ratio: 360 / 150; border: 3px solid var(--line); border-radius: 8px; overflow: hidden; background: #3A2E6E; box-shadow: 5px 5px 0 var(--line); }
+.vg8-stage > svg { display: block; width: 100%; height: 100%; }
+.vg8-carta { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; padding: 10px; text-align: center; color: var(--white);
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgb(28 33 71 / 0.9) 0 6deg, rgb(58 46 110 / 0.9) 6deg 12deg); }
+.vg8-carta-n { font: 800 0.875rem/1.2 var(--text); letter-spacing: 0.08em; text-transform: uppercase; color: var(--yellow); }
+.vg8-carta-t { margin-bottom: 8px; font: 400 clamp(1.25rem, 5vw, 1.75rem)/1.1 var(--display); text-wrap: balance;
+  text-shadow: 2px 0 var(--line), -2px 0 var(--line), 0 2px var(--line), 0 -2px var(--line), 4px 4px 0 var(--pink); }
+
+/* The light box over the window: pink while Kanye plays, yellow when it is her turn. */
+.vg8-cartell text { display: none; }
+.v-g8:not([data-torn="tu"]) .vg8-c0, .v-g8[data-torn="tu"] .vg8-c1 { display: inline; }
+.v-g8:not([data-torn="kanye"]):not([data-torn="tu"]) .vg8-c0 { opacity: 0.35; }
+.v-g8[data-torn="kanye"] .vg8-cartell rect { fill: var(--pink); }
+.v-g8[data-torn="tu"] .vg8-cartell rect { fill: var(--yellow); }
+
+/* Every hit: the bear nods, the monitors pump, the meter jumps, the plush bounces, and the sound is written on screen. */
+.vg8-cap { transform-box: view-box; transform-origin: 180px 84px; }
+.vg8-woof, .vg8-peluix > *, .vg8-led { transform-box: fill-box; transform-origin: 50% 100%; }
+.vg8-woof { transform-origin: center; }
+.vg8-led { transform: scaleY(0.3); }
+.vg8-bot .vg8-cap { animation: vg8-nod 320ms ease-out; }
+.vg8-bot .vg8-woof { animation: vg8-woof 220ms ease-out; }
+.vg8-bot .vg8-led { animation: vg8-led 320ms ease-out; }
+.vg8-bot .vg8-led:nth-child(odd) { animation-duration: 260ms; }
+.vg8-bot .vg8-peluix > * { animation: vg8-salt 300ms ease-out; }
+.v-g8[data-torn="kanye"] .vg8-bot .vg8-pota { animation: vg8-pota 200ms ease-out; }
+.vg8-ono, .vg8-avis { position: absolute; margin: 0; opacity: 0; pointer-events: none; font-family: var(--display); line-height: 1; }
+.vg8-ono { --c: var(--white); top: 46%; font-size: clamp(1.4rem, 6vw, 2.2rem); color: var(--c);
+  text-shadow: 2px 0 var(--line), -2px 0 var(--line), 0 2px var(--line), 0 -2px var(--line), 3px 3px 0 var(--line); }
+.vg8-ono[data-i="0"] { left: 4%; --c: var(--pink); rotate: -8deg; }
+.vg8-ono[data-i="1"] { left: 25%; top: 18%; --c: var(--yellow); rotate: -6deg; }
+.vg8-ono[data-i="2"] { right: 25%; top: 18%; --c: var(--sky-c); rotate: 6deg; }
+.vg8-ono[data-i="3"] { right: 4%; --c: #D2C4FF; rotate: 8deg; }
+.vg8-avis { inset: auto 0 5%; text-align: center; font-size: clamp(1.5rem, 6.5vw, 2.4rem); color: var(--yellow);
+  text-shadow: 2px 0 var(--line), -2px 0 var(--line), 0 2px var(--line), 0 -2px var(--line), 4px 4px 0 var(--pink); }
+.vg8-ono.vg8-pop { opacity: 1; animation: vg8-ono 450ms ease-out forwards; }
+.vg8-avis.vg8-pop { opacity: 1; animation: vg8-entra 220ms cubic-bezier(.2, 1.4, .4, 1); }
+
+/* The talk box, compact: Kanye's badge is the bear, Adrià's is his own. The face stands out of the top edge like a
+   visual-novel portrait (12px is the box's top padding and border), and the gap above leaves it room. */
+.v-g8 .vn { grid-template-columns: var(--vn-cara) 1fr; gap: 10px; margin: calc(var(--vn-sobre) - 10px) 0 0; padding: 9px 12px 9px 9px; min-height: 72px; }
+.v-g8 .vn-face { width: var(--vn-cara); align-self: end; margin-top: calc(-12px - var(--vn-sobre)); background: var(--sky-c); overflow: hidden; }
+.v-g8 .vn-face img, .v-g8 .vn-face svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.v-g8 .vn-name { left: calc(var(--vn-cara) + 18px); font-size: 13px; }
+.v-g8 .vn-text { font-size: 15px; line-height: 1.3; }
+/* On a wide screen the face clears the studio's hard shadow. */
+@media (min-width: 40.01rem) { .v-g8 .vn { margin-top: calc(var(--vn-sobre) - 2px); } }
+
+/* The sampler: a steel-blue box, its green screen with the beat's steps, and four pads on a dark plate. */
+.vg8-mpc { display: grid; gap: 8px; padding: 9px; background: #C4D3F5; border: 3px solid var(--line); border-radius: 12px; box-shadow: 5px 5px 0 var(--line); }
+.vg8-pantalla { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; padding: 5px 12px; background: #BFF5D6; border: 3px solid var(--line); border-radius: 6px; box-shadow: inset 3px 3px 0 rgb(28 33 71 / 0.18); transition: background-color 150ms; }
+.vg8-lcd { font: 800 0.9375rem/1.2 var(--text); }
+.v-g8[data-lcd="mal"] .vg8-pantalla { background: #FFC2DC; }
+.v-g8[data-lcd="be"] .vg8-pantalla { background: var(--yellow); }
+.vg8-passos { display: flex; flex: none; gap: 5px; list-style: none; margin: 0; padding: 0; }
+.vg8-passos li { width: 12px; height: 12px; border: 2px solid var(--line); border-radius: 50%; }
+.vg8-passos li.vg8-on { background: var(--line); }
+.vg8-pads { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 8px 8px 12px; background: #26305E; border: 3px solid var(--line); border-radius: 8px; transition: box-shadow 150ms; }
+.v-g8[data-torn="tu"] .vg8-pads { box-shadow: 0 0 0 3px var(--yellow); }
+.vg8-pad { --c: var(--pink); position: relative; display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 76px; padding: 8px 2px 6px; border: 3px solid var(--line); border-radius: 8px;
+  background: var(--c); color: var(--line); font: 800 0.875rem/1 var(--text); box-shadow: 0 5px 0 #0E1230; cursor: pointer; touch-action: manipulation; transition: transform 70ms, box-shadow 70ms, filter 150ms; }
+.vg8-pad[data-i="1"] { --c: var(--yellow); }
+.vg8-pad[data-i="2"] { --c: var(--sky-b); }
+.vg8-pad[data-i="3"] { --c: #B49CFF; }
+.vg8-pad svg { width: 28px; height: 28px; }
+.vg8-pad kbd { position: absolute; top: 4px; left: 4px; }
+.vg8-pad[aria-disabled="true"] { cursor: default; }
+.v-g8[data-torn="off"] .vg8-pad { filter: saturate(0.25) brightness(0.8); }
+.vg8-pad.vg8-hit { transform: translateY(4px); box-shadow: 0 1px 0 #0E1230, 0 0 0 4px var(--white), 0 0 18px 6px var(--c); filter: brightness(1.15); }
+@media (hover: hover) and (pointer: fine) { .v-g8[data-torn="tu"] .vg8-pad:hover { filter: brightness(1.08); } }
+
+@keyframes vg8-nod { 40% { transform: rotate(4deg) translateY(3px); } }
+@keyframes vg8-woof { 35% { transform: scale(1.14); } }
+@keyframes vg8-led { 30% { transform: scaleY(1); } }
+@keyframes vg8-salt { 40% { transform: translateY(-4px); } }
+@keyframes vg8-pota { 40% { transform: translateY(2px); } }
+@keyframes vg8-ono { from { transform: scale(0.6); } 25% { transform: scale(1.1); } 70% { opacity: 1; } to { opacity: 0; transform: translateY(-8px); } }
+@keyframes vg8-entra { from { opacity: 0; transform: scale(0.8); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .v-g8 *, .v-g8 *::before { animation: none !important; transition-duration: 1ms !important; }
+  .vg8-pad.vg8-hit { transform: none; }
+}

@@ -1,0 +1,120 @@
+/* Day 24, the quiz show. Everything hangs from .j-quiz; the tokens, .vn and .btn come from anime.css. */
+.j-quiz { display: grid; gap: 10px; width: min(100%, 34rem); margin-inline: auto; font-family: var(--text); color: var(--line); text-align: left; }
+.j-quiz kbd { display: inline-grid; place-items: center; min-width: 1.5em; height: 1.5em; padding: 0 0.2em; border: 2px solid var(--line); border-radius: 4px; background: var(--white); color: var(--line); font: 800 0.75rem/1 var(--text); }
+
+/* The set: a TV screen with the hard cel shadow, the badges laid over the stands. */
+.qz-stage { position: relative; aspect-ratio: 360 / 150; border: 3px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--line); box-shadow: 5px 5px 0 var(--line); }
+.qz-svg { display: block; width: 100%; height: 100%; }
+.qz-cap { position: absolute; width: 11.11%; aspect-ratio: 1; border: 2.5px solid var(--line); border-radius: 50%; overflow: hidden; background: var(--sky-c); }
+.qz-cap img, .qz-cap svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.qz-cap-c { left: 11.39%; top: 30.67%; }
+.qz-cap-a { left: 77.5%; top: 30.67%; }
+.qz-cap-p { left: 45.28%; top: 36.67%; width: 9.44%; }
+
+.qz-carta { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 4px; padding: 10px; text-align: center; color: var(--white);
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgb(28 33 71 / 0.92) 0 6deg, rgb(59 45 158 / 0.92) 6deg 12deg); animation: qz-entra 300ms ease-out; }
+.qz-carta-n { font: 800 0.8125rem/1.2 var(--text); letter-spacing: 0.08em; text-transform: uppercase; color: var(--yellow); }
+.qz-carta-t { margin-bottom: 6px; font: 400 clamp(1.25rem, 5vw, 1.75rem)/1.1 var(--display); text-wrap: balance;
+  text-shadow: 2px 0 var(--line), -2px 0 var(--line), 0 2px var(--line), 0 -2px var(--line), 4px 4px 0 var(--pink); }
+.qz-avis { position: absolute; inset: auto 0 40%; z-index: 1; text-align: center; font: 400 clamp(1.3rem, 6vw, 1.9rem)/1 var(--display); color: var(--yellow); pointer-events: none;
+  text-shadow: 2px 0 var(--line), -2px 0 var(--line), 0 2px var(--line), 0 -2px var(--line), 3px 3px 0 var(--line); animation: qz-entra 250ms ease-out; }
+.qz-pop { position: absolute; top: 6%; z-index: 1; translate: -50% 0; font: 400 clamp(0.95rem, 4vw, 1.3rem)/1 var(--display); color: var(--yellow); pointer-events: none;
+  text-shadow: 2px 0 var(--line), -2px 0 var(--line), 0 2px var(--line), 0 -2px var(--line); animation: qz-puja 1300ms ease-out forwards; }
+.qz-pop-c { left: 16.9%; }
+.qz-pop-a { left: 83.1%; color: #FF8CC0; }
+.qz-x { position: absolute; left: 50%; top: 50%; width: 30%; translate: -50% -50%; opacity: 0; pointer-events: none; }
+.qz-x svg { width: 100%; height: auto; }
+.qz-mal .qz-x { animation: qz-creu 700ms ease-out; }
+.qz-confeti i { position: absolute; top: -10%; width: 7px; height: 11px; border: 1.5px solid var(--line); animation: qz-cau linear infinite; }
+
+/* The talk box, compact: the presenter reads the question, Adrià butts in. The face is a visual-novel portrait: it sticks out --vn-sobre above the
+   box's top edge (12px: padding and border), into the gap under the stage, so the box keeps its height. */
+.j-quiz .vn { grid-template-columns: var(--vn-cara) 1fr; gap: 10px; margin: max(6px, calc(var(--vn-sobre) - 10px)) 0 0; padding: 9px 12px 9px 9px; min-height: 84px; }
+.j-quiz .vn-face { width: var(--vn-cara); align-self: start; margin-top: calc(-12px - var(--vn-sobre)); background: var(--sky-c); overflow: hidden; }
+.j-quiz .vn-face img, .j-quiz .vn-face svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.j-quiz .vn-name { left: calc(var(--vn-cara) + 18px); font-size: 13px; }
+.j-quiz .vn-text { font-size: 15px; line-height: 1.3; }
+
+/* The answers. One height for every round, so the game does not resize between them. */
+.qz-panel { display: grid; align-content: center; gap: 8px; min-height: 172px; padding: 10px 12px 12px; background: var(--white); border: 3px solid var(--line); border-radius: 8px; box-shadow: 5px 5px 0 var(--sky-b); }
+.qz-regla { text-align: center; font-weight: 700; font-size: 0.9375rem; line-height: 1.35; text-wrap: balance; color: #4A5080; }
+.qz-temps p { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; font: 800 0.75rem/1.2 var(--text); letter-spacing: 0.06em; text-transform: uppercase; color: #4A5080; }
+.qz-seg { font-variant-numeric: tabular-nums; color: var(--line); }
+.qz-barra { height: 14px; border: 3px solid var(--line); border-radius: 9px; overflow: hidden; background: #E7EEFF; }
+.qz-barra i { display: block; width: 100%; height: 100%; background: repeating-linear-gradient(-60deg, var(--sky-b) 0 8px, #6CC8FF 8px 16px); border-right: 3px solid var(--line); transition: width 100ms linear; }
+.qz-poc .qz-barra i { background: repeating-linear-gradient(-60deg, var(--pink) 0 8px, #FF8CC0 8px 16px); }
+.j-quiz[data-estat="lock"] .qz-barra i { background: repeating-linear-gradient(-60deg, #8A90A6 0 8px, #B5BACB 8px 16px); }
+.j-quiz[data-estat="lock"] .qz-et { color: #D6266F; }
+.qz-bloc { display: none; }
+.j-quiz[data-estat="lock"] .qz-bloc { display: inline; }
+
+.qz-ops { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.qz-op { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px; min-height: 52px; padding: 6px 10px 6px 8px; text-align: left; border: 2.5px solid var(--line); border-radius: 10px;
+  background: var(--white); color: var(--line); font: 800 0.875rem/1.2 var(--text); cursor: pointer; box-shadow: 3px 3px 0 var(--line); transition: opacity 150ms; }
+.qz-op kbd { border-radius: 50%; background: var(--pink); color: var(--white); }
+.qz-op:not(:disabled):active, .qz-pol:not(:disabled):active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--line); }
+.qz-op:disabled, .qz-pol:disabled { cursor: default; }
+.j-quiz[data-estat="lock"] .qz-op, .j-quiz[data-estat="lock"] .qz-pol, .j-quiz[data-estat="done"] .qz-op:not(.qz-encert), .j-quiz[data-estat="done"] .qz-pol:not(.qz-encert) { opacity: 0.5; }
+.qz-op.qz-no, .qz-pol.qz-no { opacity: 0.4; background: #FFE3F0; box-shadow: none; text-decoration: line-through 2px #D6266F; }
+.qz-op.qz-fora { opacity: 0.25; border-style: dashed; box-shadow: none; }
+.qz-op.qz-encert, .qz-pol.qz-encert { background: var(--yellow); animation: qz-bot 400ms cubic-bezier(.2, 1.6, .4, 1); }
+.qz-toca { outline: 4px solid var(--yellow); outline-offset: 2px; animation: qz-pols 700ms ease-in-out infinite alternate; }
+.qz-op.qz-toca { background: #FFF3C4; }
+
+/* Round two: the letters of the answer, and the field. */
+.qz-escriu { display: grid; gap: 10px; }
+.qz-lletres { display: flex; justify-content: center; gap: 4px; }
+.qz-lletres span { display: grid; place-items: center; width: 26px; height: 30px; border: 2.5px solid var(--line); border-radius: 5px; background: #EAF4FF; font: 400 0.9375rem/1 var(--display); color: rgb(28 33 71 / 0.45); }
+.j-quiz[data-estat="done"] .qz-lletres span { background: var(--yellow); color: var(--line); }
+.qz-fila { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+/* 16px and up, or an iPhone zooms in on the field. */
+.j-quiz .qz-input { width: 100%; min-width: 0; min-height: 48px; padding: 0 12px; text-transform: none; letter-spacing: 0; text-align: left; border: 2.5px solid var(--line); border-radius: 10px; background: var(--white); color: var(--line); font: 700 1.0625rem/1 var(--text); box-shadow: inset 2px 2px 0 #E7EEFF; }
+.qz-input:read-only { background: #EEF0F6; }
+.j-quiz .qz-respon { padding-inline: 1.1rem; }
+
+/* Round three: two arcade buzzers. */
+.qz-vom { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.qz-pol { display: grid; justify-items: center; align-content: center; gap: 5px; min-height: 96px; padding: 8px 4px; border: 2.5px solid var(--line); border-radius: 12px; background: #EAF4FF;
+  color: var(--line); font: 800 0.9375rem/1 var(--text); cursor: pointer; box-shadow: 3px 3px 0 var(--line); }
+.qz-cupula { width: 64px; height: 30px; border: 3px solid var(--line); border-radius: 64px 64px 6px 6px; background: var(--sky-b); box-shadow: inset -7px -4px 0 rgb(28 33 71 / 0.18); transition: transform 90ms; }
+.qz-pol-m .qz-cupula { background: var(--pink); }
+.qz-pol:not(:disabled):active .qz-cupula { transform: translateY(4px) scaleY(0.8); }
+
+/* The end: the scoreboard and the way out. */
+.qz-resultat { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.qz-resultat p { display: grid; justify-items: center; gap: 2px; padding: 8px; border: 2.5px solid var(--line); border-radius: 10px; background: #FFE3F0; font: 800 0.75rem/1.2 var(--text); letter-spacing: 0.06em; text-transform: uppercase; }
+.qz-resultat .qz-res-a { background: #EAF4FF; }
+.qz-resultat b { font: 400 1.5rem/1.1 var(--display); letter-spacing: 0; }
+.j-quiz .qz-fi { justify-self: center; }
+
+/* The lights: the spots sway, the bulbs chase; a right answer turns them gold, a buzz lights the stand. */
+.qz-focus { transform-box: view-box; animation: qz-focus 3.2s ease-in-out infinite alternate; }
+.qz-focus-e { transform-origin: 26px 0; }
+.qz-focus-d { transform-origin: 334px 0; animation-delay: -1.6s; }
+.qz-focus polygon { transition: fill 200ms; }
+.qz-be .qz-focus-e polygon { fill: var(--yellow); }
+.qz-be .qz-focus-d polygon { fill: var(--pink); }
+.j-quiz .qz-b2 { animation: qz-bombeta 900ms steps(1) infinite; }
+.qz-be .qz-b2, .qz-final .qz-b2 { animation-duration: 200ms; }
+.qz-lamp { transition: fill 120ms; }
+.qz-buzz-c .qz-lamp-c, .qz-buzz-a .qz-lamp-a { fill: #FF3D6E; }
+.qz-mal .qz-stage { animation: qz-tremola 300ms ease-in-out; }
+.j-quiz .qz-corona { opacity: 0; transform-box: fill-box; transform-origin: center bottom; }
+.qz-final .qz-corona { opacity: 1; animation: qz-bot 600ms cubic-bezier(.2, 1.6, .4, 1); }
+.qz-final .qz-cap-c { box-shadow: 0 0 0 3px var(--yellow); }
+
+@keyframes qz-entra { from { opacity: 0; transform: scale(0.94); } }
+@keyframes qz-puja { 0% { opacity: 0; transform: translateY(8px); } 15% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
+@keyframes qz-creu { 0% { opacity: 0; transform: scale(0.4); } 25% { opacity: 1; transform: scale(1.1); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
+@keyframes qz-cau { to { top: 110%; transform: rotate(540deg); } }
+@keyframes qz-pols { to { transform: scale(1.04); } }
+@keyframes qz-bot { 0% { transform: scale(0.85); } 100% { transform: scale(1); } }
+@keyframes qz-focus { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes qz-bombeta { 50% { opacity: 0.25; } }
+@keyframes qz-tremola { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .j-quiz *, .j-quiz *::before { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  .qz-mal .qz-x { animation: none; opacity: 1; }
+  .qz-pop { animation: none; }
+}
